@@ -22,6 +22,6 @@ The browser access host was unavailable. Desktop and mobile visual rendering, cl
 
 ## Recheck locally
 
-From Later, run `python tools/check_course.py` and `terraform fmt -check -recursive`.
+From latest, run `python tools/check_course.py` and `terraform fmt -check -recursive`.
 In each demo, run `terraform init -backend=false` then `terraform validate`.
 Only after configuring your own credentials and reviewing costs should you run the plan/apply workflow described in the guide.
