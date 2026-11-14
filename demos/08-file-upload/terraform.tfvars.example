@@ -1,0 +1,6 @@
+# Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = "203.0.113.10/32"
+region   = "us-east-1"
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = "~/.ssh/terraform-class.pem.pub"
+# private_key_path = "~/.ssh/terraform-class.pem"

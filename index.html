@@ -1,0 +1,1254 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terraform Classroom · From zero to AWS demos</title><meta name="description" content="Simple step-by-step Terraform labs, AWS setup, SSH keys and network diagrams."><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#f4f6f8;color:#1b2940;font:17px/1.7 system-ui,sans-serif}a{color:#4b36a8}a:hover{text-decoration-thickness:3px}aside.nav{position:fixed;inset:0 auto 0 0;width:282px;overflow:auto;background:#12243a;color:#fff;padding:28px 20px}.brand{font-size:22px;font-weight:750;color:#fff}.nav p{color:#bdc9da;font-size:14px}.nav a{display:block;color:#d4dfed;text-decoration:none;padding:7px 8px;border-radius:6px;font-size:13px;line-height:1.45}.nav a[hidden]{display:none}.nav a:hover,.nav a.active{background:#293e59;color:#fff}main{margin-left:282px;max-width:1300px;padding:45px 52px}header{padding:28px 0 50px;border-bottom:3px solid #6c50c8}.eyebrow{font-size:13px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:#6950b2}h1{font-size:clamp(38px,5vw,66px);line-height:1.08;max-width:800px;margin:18px 0}header p{max-width:760px;font-size:20px;color:#52627a}h2{font-size:29px;line-height:1.25;margin:0 0 22px}h3{font-size:20px;margin-top:30px}section{background:white;border:1px solid #dfe5ec;border-radius:14px;padding:34px;margin:28px 0;box-shadow:0 4px 18px #182c4110}p,li,dd{max-width:90ch}li{padding-left:5px;margin-bottom:13px}pre{position:relative;background:#11243a;color:#e3edf8;padding:22px;border-radius:9px;overflow:auto;font-size:13px;line-height:1.7;white-space:pre;tab-size:2}code{font-family:Consolas,monospace;font-size:.88em}p code,li code,td code{background:#edf0f6;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}button{cursor:pointer;border:1px solid #c4ccdc;background:white;color:#253954;padding:8px 13px;border-radius:6px;font:inherit;font-size:13px}button:hover{background:#e9e5fa}pre button{float:right;margin:0 0 8px 12px;font-size:12px}aside:not(.nav),.success{background:#fef5df;border-left:4px solid #e0a82e;padding:18px 22px;margin:22px 0;border-radius:5px}.success{background:#eaf6f0;border-color:#379473}.success p{margin:7px 0 0}.flow{display:flex;align-items:center;gap:10px;margin:24px 0;flex-wrap:wrap}.flow div{flex:1;min-width:125px;background:#f0edf9;border:1px solid #d6cdef;padding:16px;border-radius:9px;font-size:14px;text-align:center}.flow b{color:#7f66bc}table{border-collapse:collapse;width:100%;font-size:15px;display:block;overflow-x:auto}th,td{border:1px solid #dce3ec;text-align:left;padding:13px;vertical-align:top}th{background:#edf1f8}dt{font-weight:750;color:#523b99;margin-top:16px}dd{margin-left:0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;min-width:0}.columns>div{min-width:0}details{margin:12px 0;border:1px solid #dfe5ef;border-radius:8px;padding:12px}summary{cursor:pointer;font-weight:650}.source{font-size:13px;color:#67788e}.architecture{text-align:center;font-size:14px}.internet{display:inline-block;background:#e8e1f8;border:1px solid #b6a4df;padding:20px;border-radius:10px}.wire{padding:13px}.cloud{background:#edf5ff;border:2px solid #6095c5;border-radius:15px;padding:22px}.vpc{margin-top:18px;border:2px dashed #6c9e78;padding:20px;background:#f5fbf6;border-radius:10px}.gateway{background:#fff0d7;padding:15px;margin:17px 0}.subnet{background:white;border:1px solid #98b9a3;padding:20px;border-radius:9px}.guard{background:#fcebdc;padding:12px;margin:14px 0}.computer{background:#eae6fb;padding:20px;border-radius:8px}footer{padding:20px 0 50px;color:#61758b;font-size:14px}.actions{display:flex;gap:12px;flex-wrap:wrap}.actions a{background:#6245b1;color:white;padding:10px 16px;text-decoration:none;border-radius:7px}.nav input{width:100%;padding:11px;border-radius:6px;border:0;margin:16px 0}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #e8ac36;outline-offset:3px}@media(max-width:1000px){aside.nav{position:relative;width:auto;max-height:320px}main{margin:0;padding:24px}.columns{grid-template-columns:1fr}}@media(max-width:600px){main{padding:14px}section{padding:22px 17px}h2{font-size:24px}.flow{display:block}.flow b{display:block;transform:rotate(90deg);text-align:center}.flow div{margin:7px 0}.architecture .cloud,.vpc,.subnet{padding:12px}pre{padding:16px}}@media print{aside.nav,.actions,button{display:none}main{margin:0;padding:0;max-width:none}body{font-size:11pt;background:white}section{box-shadow:none;break-inside:auto;border:0;padding:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f0f0;color:black}details{display:block}h2,h3{break-after:avoid}.flow div{background:#eee}a{color:inherit}}</style></head><body><aside class="nav" aria-label="Course navigation"><div class="brand">◈ Terraform Classroom</div><p>Learn it. Build it. Explain it.</p><label for="filter">Find a lesson</label><input id="filter" type="search" placeholder="Filter lesson titles…"><nav><a href="#basics">01 / Terraform, explained simply</a><a href="#account">02 / Create and protect an AWS account</a><a href="#identity">03 / IAM users, roles, access keys, and PEM keys</a><a href="#tools">04 / Install your tools</a><a href="#login">05 / Connect the CLI and Terraform to AWS</a><a href="#ssh">06 / Create a key pair and understand SSH</a><a href="#manual">07 / Launch one EC2 manually first</a><a href="#network">08 / How the AWS pieces connect</a><a href="#workflow">09 / The repeatable demo workflow</a><a href="#01-first-ec2">Lab 01 / Your first EC2 instance</a><a href="#02-change-ami">Lab 02 / Change, replace, and destroy</a><a href="#03-github-provider">Lab 03 / Create a private GitHub repository</a><a href="#04-remote-exec">Lab 04 / Install Nginx over SSH</a><a href="#05-local-exec">Lab 05 / Run a command on your own computer</a><a href="#06-provisioner-lifecycle">Lab 06 / Creation and destruction provisioners</a><a href="#07-failure-behavior">Lab 07 / Understand provisioner failures</a><a href="#08-file-upload">Lab 08 / Upload and run a shell script</a><a href="#09-count">Lab 09 / Create three instances with count</a><a href="#10-vpc-project">Lab 10 / Build the complete AWS network</a><a href="#11-generated-pem">Lab 11 / Generate, attach, save, and output a PEM key</a><a href="#12-iam-role">Lab 12 / Give EC2 an IAM role</a><a href="#13-variables-state">Lab 13 / Variables, outputs, state, and drift</a><a href="#advanced">Beyond the demos / core class exercises</a><a href="#troubleshooting">When something goes wrong</a><a href="#git">Keep the training folder in Git</a><a href="#references">Official references &amp; verification</a></nav></aside><main><header><div class="eyebrow">The practical class companion · AWS + Terraform</div><h1>From a blank terminal<br>to your own AWS lab.</h1><p>A simple, guided path through Terraform, AWS accounts, IAM, SSH keys and every class demo. Read the diagram, run the steps, check the result, and clean up.</p><div class="actions"><a href="#basics">Start from the beginning →</a><a href="#workflow">Jump to a demo</a><button id="print" type="button">Print / save PDF</button></div></header><section id="basics"><h2>01 / Terraform, explained simply</h2><p>Imagine writing a shopping list for a computer network. Terraform reads that list, compares it with what exists, and asks AWS to make the changes. This is <strong>Infrastructure as Code</strong>: the network is described in text files you can review and version in Git.</p><div class="flow" role="img" aria-label="📄 .tf files: your design then 🟪 Terraform: the planner then 🔌 AWS provider: API translator then ☁ AWS: real resources"><div>📄 .tf files: your design</div><b aria-hidden="true">→</b><div>🟪 Terraform: the planner</div><b aria-hidden="true">→</b><div>🔌 AWS provider: API translator</div><b aria-hidden="true">→</b><div>☁ AWS: real resources</div></div><dl><dt>Provider</dt><dd>A plugin that talks to a service, such as AWS or GitHub.</dd><dt>Resource</dt><dd>A managed object: an EC2 instance, subnet, security group or IAM role.</dd><dt>Data source</dt><dd>Reads information, such as an Ubuntu AMI ID, without creating that object.</dd><dt>Variable / output</dt><dd>An input you choose / a result Terraform returns.</dd><dt>State</dt><dd>Terraform’s address book linking code addresses to real AWS IDs. It is not a safe public document.</dd><dt>Module</dt><dd>A reusable folder of Terraform code. These labs use modules/classroom to avoid duplicating network code.</dd></dl><pre><code>resource &quot;aws_instance&quot; &quot;web&quot; {
+  ami           = &quot;&lt;regional Ubuntu AMI ID&gt;&quot;
+  instance_type = &quot;t3.micro&quot;
+}</code></pre><p>This small snippet explains syntax only. Use the runnable lab files for networking and keys. <code>aws_instance</code> is the type; <code>web</code> is the local code name, not the AWS Name tag.</p><div class="flow" role="img" aria-label="init: install plugins then validate: check syntax then plan: preview changes then apply: make changes then destroy: remove tracked resources"><div>init: install plugins</div><b aria-hidden="true">→</b><div>validate: check syntax</div><b aria-hidden="true">→</b><div>plan: preview changes</div><b aria-hidden="true">→</b><div>apply: make changes</div><b aria-hidden="true">→</b><div>destroy: remove tracked resources</div></div><p><strong>Desired state</strong> is your code. <strong>Actual infrastructure</strong> is what AWS has now. Terraform reads state and refreshes resource information to plan the difference. In a plan, + means create, ~ means update, − means delete, and −/+ means replacement.</p></section><section id="account"><h2>02 / Create and protect an AWS account</h2><ol><li>Open <a href="https://signin.aws.amazon.com/signup">AWS signup</a>. Enter an email address and account name, verify your email, and set a strong root password.</li><li>Complete contact, payment and identity verification. Choose the account plan that fits your training needs and read its limits and billing terms.</li><li>Sign in once as root to configure root MFA and account settings. Do not create root access keys.</li><li>Open Billing and Cost Management → Budgets. Create a small cost budget with email notifications. A budget alert is a notification, not an automatic spending stop.</li><li>Use a separate training account and a non-root identity for demos. Prefer IAM Identity Center with temporary credentials. Follow your organization’s access rules.</li><li>Choose one region, initially <code>us-east-1</code>. Keep the Console, CLI and Terraform in that region.</li></ol><aside>EC2 compute, EBS storage, public IPv4 and Elastic IPs can incur charges. Three-instance demos cost more. Eligibility and credits vary: do not assume these demos are free. Destroy after each class.</aside><p>The person running Terraform needs EC2/VPC/key-pair permissions and permission to read the public Ubuntu SSM parameter and availability zones. Demo 12 additionally needs IAM role/profile/policy actions and <code>iam:PassRole</code> limited to the training role. Ask your account administrator to scope these to your training account and region. An EC2 instance role does not automatically grant your laptop these permissions.</p></section><section id="identity"><h2>03 / IAM users, roles, access keys, and PEM keys</h2><table><thead><tr><th>Item</th><th>Simple meaning</th><th>Used for</th></tr></thead><tbody><tr><td>IAM user</td><td>An account identity for a person or workload</td><td>Optional access keys for an isolated training fallback</td></tr><tr><td>IAM role</td><td>A permission badge assumed temporarily</td><td>Federated access or EC2 applications calling AWS</td></tr><tr><td>Access key ID + secret access key</td><td>A credential pair used to sign API requests</td><td>AWS CLI / Terraform authentication; never SSH</td></tr><tr><td>Public SSH key</td><td>The non-secret half of an SSH key pair</td><td>Uploaded to EC2 Key Pairs</td></tr><tr><td>Private PEM key</td><td>The secret half kept on your own computer</td><td>SSH login as ubuntu; never an AWS API credential</td></tr></tbody></table><h3>Create an EC2 role in the Console</h3><ol><li>Open IAM → Roles → Create role.</li><li>Select AWS service → EC2 as trusted entity. The trust policy lets EC2 assume this role.</li><li>Attach only the permissions your application needs. For this class, demo 12 creates a small inline policy allowing only <code>s3:ListAllMyBuckets</code>.</li><li>Name the role. The Console EC2 workflow also creates an instance profile.</li><li>In EC2 → Instances → Actions → Security → Modify IAM role, choose that instance profile. For Terraform-managed instances, use demo 12 instead of a manual attachment.</li></ol><div class="flow" role="img" aria-label="☁ EC2 then 🎟 Instance profile then 🪪 IAM role then 📋 Permission policy then 🪣 Allowed S3 API"><div>☁ EC2</div><b aria-hidden="true">→</b><div>🎟 Instance profile</div><b aria-hidden="true">→</b><div>🪪 IAM role</div><b aria-hidden="true">→</b><div>📋 Permission policy</div><b aria-hidden="true">→</b><div>🪣 Allowed S3 API</div></div><h3>Optional access-key fallback</h3><ol><li>IAM → Users → Create user. Use a training user, not root. A CLI-only user does not need Console access.</li><li>Assign the scoped permissions needed for the selected demos through a group or policy.</li><li>User → Security credentials → Create access key → Command Line Interface. Read the alternatives, then create only if needed.</li><li>Copy the ID and secret privately. The secret is displayed only when created; if lost, replace the key. Never send it to Git or embed it in provider code.</li><li>Enter your own values interactively with <code>aws configure --profile terraform-class</code>. Rotate or delete the key after training.</li></ol><p>Credentials in the original notes are treated as example material, not reused. Placeholder labels in this guide are not working credentials.</p></section><section id="tools"><h2>04 / Install your tools</h2><h3>Windows PowerShell</h3><ol><li>Download the matching Windows ZIP from <a href="https://developer.hashicorp.com/terraform/install">HashiCorp Terraform installation</a>. Verify the release checksum. Extract <code>terraform.exe</code> into a permanent folder, such as <code>C:\Tools\Terraform</code>.</li><li>Open Windows “Edit environment variables for your account” → Path → New → add that folder. Open a new terminal.</li><li>Install AWS CLI v2 using the Windows MSI in the <a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">official AWS CLI instructions</a>. Install Git for Windows if absent.</li><li>Check OpenSSH Client under Windows Optional Features if <code>ssh</code> is missing.</li></ol><pre><code>terraform version
+aws --version
+git --version
+ssh -V</code></pre><h3>Ubuntu / WSL and macOS</h3><p>Use the OS-specific steps on the same official installation pages. On Ubuntu, add HashiCorp’s signed apt repository before installing Terraform; install AWS CLI v2 for your CPU architecture, not an outdated distro AWS CLI package. On macOS, HashiCorp documents its Homebrew tap. Then run the four checks above. Keep the keys, CLI credentials and Terraform working directory in the same environment: Windows and WSL have different home directories.</p><p>These labs require Terraform 1.6 or newer within major version 1. The AWS provider is constrained to major version 6. <code>terraform init</code> creates <code>.terraform.lock.hcl</code>; commit that lock file for repeatable provider selection. Review upgrades explicitly with <code>terraform init -upgrade</code>.</p></section><section id="login"><h2>05 / Connect the CLI and Terraform to AWS</h2><h3>Preferred: temporary credentials with IAM Identity Center</h3><p>Your administrator supplies the start URL, SSO region, assigned account and permission set. Do not invent these values.</p><pre><code>aws configure sso --profile terraform-class
+aws sso login --profile terraform-class
+aws sts get-caller-identity --profile terraform-class</code></pre><h3>Fallback: interactive access-key configuration</h3><pre><code>aws configure --profile terraform-class
+# AWS Access Key ID: enter YOUR key privately
+# AWS Secret Access Key: enter YOUR secret privately
+# Default region name: us-east-1
+# Default output format: json</code></pre><p>Choose one authentication route. Then select the profile for Terraform:</p><div class="columns"><div><h3>PowerShell</h3><pre><code>$env:AWS_PROFILE = &quot;terraform-class&quot;
+$env:AWS_REGION = &quot;us-east-1&quot;
+aws sts get-caller-identity</code></pre></div><div><h3>Bash / macOS / WSL</h3><pre><code>export AWS_PROFILE=terraform-class
+export AWS_REGION=us-east-1
+aws sts get-caller-identity</code></pre></div></div><p>Check the returned account ID and ARN before creating anything. Remove stale AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN environment variables if they override your intended profile. Temporary sessions expire; log in again when needed.</p><div class="flow" role="img" aria-label="👤 Your CLI profile then 🔐 AWS authentication then 🟪 Terraform provider then ☁ AWS API"><div>👤 Your CLI profile</div><b aria-hidden="true">→</b><div>🔐 AWS authentication</div><b aria-hidden="true">→</b><div>🟪 Terraform provider</div><b aria-hidden="true">→</b><div>☁ AWS API</div></div><p>No <code>access_key</code> or <code>secret_key</code> belongs in the provider block. AWS CLI stores access-key profiles outside this project in your home <code>.aws</code> directory.</p></section><section id="ssh"><h2>06 / Create a key pair and understand SSH</h2><h3>Option A: generate your key locally for the standard labs</h3><p>In PowerShell, create the directory if needed, then generate an RSA PEM key. Use this exact filename or edit the lab variables. For the automated provisioner labs only, use an empty passphrase on this disposable training key; the provided connection reads the key directly and has no passphrase prompt. Keep it private and delete it after training.</p><pre><code>New-Item -ItemType Directory -Force &quot;$HOME/.ssh&quot;
+ssh-keygen -t rsa -b 4096 -m PEM -f &quot;$HOME/.ssh/terraform-class.pem&quot;</code></pre><p>In Bash use <code>mkdir -p ~/.ssh</code>, then the same ssh-keygen command with <code>~/.ssh/terraform-class.pem</code>. It creates two files: <code>terraform-class.pem</code> is private; <code>terraform-class.pem.pub</code> is public. The labs upload only the public file and attach the resulting AWS key pair at EC2 launch.</p><h3>Option B: create and download a key in AWS</h3><ol><li>EC2 → Key Pairs → Create key pair → name <code>terraform-class-console</code> → RSA → .pem. Download it once and keep it outside Git.</li><li>For a manual EC2 launch, choose this key pair in the same region.</li><li>To use that private file with these labs, derive a public file in PowerShell:</li></ol><pre><code>ssh-keygen -y -f &quot;$HOME/Downloads/terraform-class-console.pem&quot; | Set-Content -Encoding ascii &quot;$HOME/.ssh/terraform-class.pem.pub&quot;</code></pre><p>Set <code>private_key_path</code> to the downloaded file path in terraform.tfvars. Terraform registers the derived public key under its own unique key-pair name; you do not need to change the module.</p><h3>Option C: let Terraform create the PEM</h3><p>Demo 11 creates the public and private halves, writes a PEM file, attaches the key pair and exposes a sensitive output. It also stores the private key in Terraform state: use it only as a learning exercise.</p><div class="flow" role="img" aria-label="🔒 Private PEM stays with you then 💻 ssh -i key.pem ubuntu@IP then 🛡 Port 22 from your IP then 🖥 EC2 checks matching public key"><div>🔒 Private PEM stays with you</div><b aria-hidden="true">→</b><div>💻 ssh -i key.pem ubuntu@IP</div><b aria-hidden="true">→</b><div>🛡 Port 22 from your IP</div><b aria-hidden="true">→</b><div>🖥 EC2 checks matching public key</div></div><h3>Restrict private file permissions</h3><p>Linux/macOS: <code>chmod 600 ~/.ssh/terraform-class.pem</code>. For Windows, first select the actual PEM file, then remove inherited access and grant your Windows identity read access:</p><pre><code>$pemPath = &quot;$HOME/.ssh/terraform-class.pem&quot;
+# For demo 11 instead: $pemPath = (Resolve-Path ./classroom-key.pem).Path
+$identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+icacls.exe $pemPath /inheritance:r
+icacls.exe $pemPath /grant:r &quot;${identity}:(R)&quot;
+icacls.exe $pemPath</code></pre><p>Inspect the final ACL and remove any other explicit user/group grants through Properties → Security if present. local_sensitive_file’s 0600 is a POSIX permission; verify Windows ACLs separately.</p><p><strong>Four things must match:</strong> the instance key pair, your private key, the <code>ubuntu</code> username for these Ubuntu AMIs, and the correct public IP. The route and security group must also allow SSH.</p></section><section id="manual"><h2>07 / Launch one EC2 manually first</h2><ol><li>Open EC2 in us-east-1 → Launch instance. Choose an official Canonical Ubuntu Server 24.04 LTS x86_64 AMI and a small x86 instance type. Check cost and availability.</li><li>Select the downloaded Console key pair from section 06.</li><li>Select a public subnet with an Internet Gateway route and enable a public IPv4 address. If no suitable VPC exists, use the VPC Console “VPC and more” workflow with one public subnet and no NAT gateway for this exercise.</li><li>Create a security group allowing SSH 22 from “My IP” only. Keep outbound internet available for package installation.</li><li>Launch. Wait for status checks. Copy its public IPv4.</li><li>Connect using the command below. Verify the SSH host fingerprint using your trusted EC2 Console connection/system information before accepting a first connection.</li><li>Type <code>exit</code> when finished. Terminate this manually created EC2 in the Console, and remove any manually created unused network resources and key pair. Terraform destroy will not remove resources outside its state.</li></ol><pre><code>ssh -i &quot;path/to/your-downloaded-key.pem&quot; ubuntu@YOUR_PUBLIC_IP</code></pre><p>This manual walkthrough explains the objects you will automate next. Do not reuse a manual instance as though Terraform created it.</p></section><section id="network"><h2>08 / How the AWS pieces connect</h2><div class="architecture"><div class="internet">💻 Your laptop • public IPv4 /32<br>SSH :22 &nbsp; / &nbsp; HTTP :80</div><div class="wire">↓ public internet</div><div class="cloud"><strong>☁ AWS region: us-east-1</strong><div class="vpc"><strong>VPC 10.42.0.0/16 — your private network</strong><div class="gateway">🚪 Internet Gateway ↔ Route table: 0.0.0.0/0 → gateway</div><div class="subnet"><strong>Public subnet 10.42.1.0/24 • one availability zone</strong><div class="guard">🛡 Security group: permit 22 and 80 from your /32</div><div class="computer">🖥 Ubuntu EC2 → 🔌 Network interface → private IP<br>🔑 Public key at launch &nbsp; • &nbsp; 📦 EBS root disk<br>Demo 10: Elastic IP → explicit ENI 10.42.1.10</div></div></div></div></div><p>A subnet is public because its route table has a route to an Internet Gateway. The instance still needs a public IPv4/Elastic IP and allowed security-group traffic to receive internet connections. A private IP alone is not reachable from your home laptop.</p><p>The standard labs create their own IPv4 VPC. They do not depend on a default VPC, fixed availability-zone name or an old hard-coded AMI. The module reads Canonical’s regional public SSM AMI parameter. A newer image can cause a later replacement plan; inspect the plan or pin a verified regional <code>ami_id</code> for a class session. There is no NAT gateway, load balancer, IPv6 or HTTPS listener in this training design.</p><p><strong>Symbol key:</strong> ☁ region/cloud · 🚪 gateway · 🛡 traffic rule · 🖥 virtual computer · 🔑 SSH key · 🎟 instance profile. These are teaching symbols, not official AWS architecture icons.</p></section><section id="workflow"><h2>09 / The repeatable demo workflow</h2><p>Complete setup first. Run <strong>one lab at a time</strong>. Each demo is an independent Terraform root with its own state; keep the shared module at its existing relative path. Paths below assume your terminal starts in Later.</p><pre><code>Set-Location demos/01-first-ec2
+Copy-Item terraform.tfvars.example terraform.tfvars
+# Open terraform.tfvars in your editor. Replace ssh_cidr with YOUR public IPv4/32.
+# Confirm region and key paths before continuing.
+terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><p>Find your current public IPv4 from your trusted network settings or the EC2 Console security-group “My IP” helper. <code>203.0.113.10/32</code> is a documentation example and will not allow your connection. Your address may change after switching VPNs or networks. In Bash use <code>cd</code> and <code>cp</code> in place of Set-Location and Copy-Item.</p><ol><li><strong>init</strong> installs providers and loads the local module. Keep the resulting lock file in Git.</li><li><strong>fmt / validate</strong> format code and check Terraform structure. They do not prove your AWS permissions or network work.</li><li><strong>plan -out</strong> previews exact changes and saves a plan. Review it; saved plan files can contain secrets.</li><li><strong>apply demo.tfplan</strong> executes the reviewed plan without another approval prompt. Re-plan after code or input changes; do not apply stale plans.</li><li><strong>output</strong> shows IDs and IPs. Read ssh_command; run the displayed command to connect.</li></ol><h3>Cleanup after every lab</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>The final state list should be empty. If you manually removed state entries, resources may remain in AWS. Check EC2, volumes, Elastic IPs and VPC resources. Never delete state or the folder before cleanup.</p></section><section id="01-first-ec2"><h2>Lab 01 / Your first EC2 instance</h2><p class="source">Original material: Demo1.txt</p><p>Terraform reads your code and asks AWS to build a small Ubuntu computer. A shared module also creates a VPC, public subnet, route, security group and key pair, so no default VPC is needed.</p><div class="flow" role="img" aria-label="📂 Open 01-first-ec2 then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 01-first-ec2</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/01-first-ec2</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Open main.tf: source points to the shared classroom module. Open that module to follow the actual aws_instance resource.</li><li>Run the standard lab workflow. In the plan, + means create. Read every resource before approving.</li><li>Find the instance in EC2 → Instances in the selected region. Connect with the SSH command output.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>EC2 shows running and status checks pass. SSH displays an Ubuntu shell. No web server is installed yet.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;01-first-ec2&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="02-change-ami"><h2>Lab 02 / Change, replace, and destroy</h2><p class="source">Original material: Demo2.txt + basic notes</p><p>A Name tag is a label. Changing it normally updates the instance. Changing the AMI normally replaces the instance, losing data on its root disk.</p><div class="flow" role="img" aria-label="📂 Open 02-change-ami then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 02-change-ami</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/02-change-ami</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply this lab once. Change lab_name in terraform.tfvars, then plan and inspect changes.</li><li>Find another Ubuntu x86 AMI in EC2 → AMIs → Public images; verify Canonical ownership and the same region. Set ami_id in terraform.tfvars.</li><li>Run plan and inspect replacement (-/+ or +/-). Apply only after accepting disk loss.</li><li>Remove ami_id to return to the SSM-selected image, or destroy the whole lab.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>Compare terraform output instance_ids before and after AMI replacement. Do not copy an AMI from another region.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;02-change-ami&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="03-github-provider"><h2>Lab 03 / Create a private GitHub repository</h2><p class="source">Original material: Demo3.txt</p><p>A provider is an API translator. The GitHub provider manages repositories; the AWS provider manages AWS resources. This lab creates no AWS resources.</p><div class="flow" role="img" aria-label="📂 Open 03-github-provider then 📋 Review plan then 🐙 Create repository then 🧹 Destroy"><div>📂 Open 03-github-provider</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>🐙 Create repository</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/03-github-provider</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set repository_name and the GitHub environment variables below.</li><li>Create a GitHub fine-grained token limited to a training owner, with repository Administration write permission and access sufficient to create the repository. Organization policies may require approval.</li><li>Set GITHUB_TOKEN in this terminal without writing it into a .tf file. Set GITHUB_OWNER to your GitHub user or approved organization.</li><li>Copy terraform.tfvars.example to terraform.tfvars and choose a unique repository_name. Run init, fmt, validate, plan, apply.</li><li>Open the repository_url output. Before destroy, keep anything you want: destroy deletes the GitHub repository.</li></ol><p>PowerShell: enter the token without displaying it or storing it in command history:</p><pre><code>$token = Read-Host &quot;GitHub token&quot; -AsSecureString
+$env:GITHUB_TOKEN = [System.Net.NetworkCredential]::new(&quot;&quot;, $token).Password
+$env:GITHUB_OWNER = &quot;YOUR_GITHUB_USERNAME&quot;
+# After destroy:
+# Remove-Item Env:GITHUB_TOKEN</code></pre><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>A private repository with a README exists under your chosen owner.</p></div><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    github = { source = &quot;integrations/github&quot;, version = &quot;~&gt; 6.0&quot; }
+  }
+}
+provider &quot;github&quot; {} # Reads GITHUB_TOKEN and GITHUB_OWNER from the environment.
+variable &quot;repository_name&quot; {
+  type    = string
+  default = &quot;terraform-class-example&quot;
+}
+resource &quot;github_repository&quot; &quot;example&quot; {
+  name        = var.repository_name
+  description = &quot;Terraform classroom demo&quot;
+  visibility  = &quot;private&quot;
+  auto_init   = true
+}
+output &quot;repository_url&quot; { value = github_repository.example.html_url }
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code>repository_name = &quot;terraform-class-example&quot;
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. This deletes the GitHub repository. Keep any work you want first.</p></section><section id="04-remote-exec"><h2>Lab 04 / Install Nginx over SSH</h2><p class="source">Original material: Demo4.txt</p><p>remote-exec runs commands on the EC2 computer over SSH. It needs a reachable public IP, port 22, the ubuntu login and your matching private PEM key.</p><div class="flow" role="img" aria-label="📂 Open 04-remote-exec then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 04-remote-exec</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/04-remote-exec</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply the lab. Terraform waits for cloud-init and installs Nginx through SSH.</li><li>Read the terraform_data resource: triggers_replace reruns setup when the instance ID changes.</li><li>Open http://PUBLIC_IP from the same public IP permitted by ssh_cidr. Use HTTP, not HTTPS.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>The Nginx welcome page loads. On EC2, systemctl is-active nginx prints active.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+resource &quot;terraform_data&quot; &quot;configure&quot; {
+  triggers_replace = module.classroom.instance_ids[0]
+  input            = { host = module.classroom.public_ips[0] }
+  connection {
+    type        = &quot;ssh&quot;
+    user        = &quot;ubuntu&quot;
+    host        = self.input.host
+    private_key = file(pathexpand(var.private_key_path))
+    timeout     = &quot;5m&quot;
+  }
+  provisioner &quot;remote-exec&quot; {
+    inline = [
+      &quot;sudo cloud-init status --wait&quot;,
+      &quot;sudo apt-get update&quot;,
+      &quot;sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y nginx&quot;,
+      &quot;sudo systemctl enable --now nginx&quot;
+    ]
+  }
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;04-remote-exec&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="05-local-exec"><h2>Lab 05 / Run a command on your own computer</h2><p class="source">Original material: demo5.txt</p><p>local-exec runs on the computer running Terraform, not on EC2. Here it prints the EC2 private IP. That IP is inside the VPC and is not usually reachable from your laptop.</p><div class="flow" role="img" aria-label="📂 Open 05-local-exec then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 05-local-exec</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/05-local-exec</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply and observe the terminal message.</li><li>Run terraform output private_ips and compare it with the message.</li><li>Run apply again: the provisioner does not rerun unless its resource is replaced.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>The Terraform terminal prints the private IP; nothing is installed on EC2.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+resource &quot;terraform_data&quot; &quot;local_message&quot; {
+  triggers_replace = module.classroom.instance_ids[0]
+  provisioner &quot;local-exec&quot; {
+    command = &quot;echo EC2 private IP: ${module.classroom.private_ips[0]}&quot;
+  }
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;05-local-exec&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="06-provisioner-lifecycle"><h2>Lab 06 / Creation and destruction provisioners</h2><p class="source">Original material: demo6.txt</p><p>Creation provisioners run when their container resource is created. A destroy provisioner runs before its container is destroyed. Normal application installation should usually use user_data, an image, or configuration management.</p><div class="flow" role="img" aria-label="📂 Open 06-provisioner-lifecycle then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 06-provisioner-lifecycle</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/06-provisioner-lifecycle</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply to install Nginx and print the private IP locally.</li><li>Run destroy and observe the SSH command stop Nginx before Terraform removes the instance.</li><li>The destruction connection uses self.input.host; destroy provisioners must not directly refer to unrelated resources.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>Nginx works after apply. Destroy finishes with no resources in this state. If EC2 is already gone, a destroy provisioner may fail; inspect and repair rather than hiding every failure.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+resource &quot;terraform_data&quot; &quot;configure&quot; {
+  triggers_replace = module.classroom.instance_ids[0]
+  input            = { host = module.classroom.public_ips[0], private_key_path = pathexpand(var.private_key_path) }
+  connection {
+    type        = &quot;ssh&quot;
+    user        = &quot;ubuntu&quot;
+    host        = self.input.host
+    private_key = file(self.input.private_key_path)
+    timeout     = &quot;5m&quot;
+  }
+  provisioner &quot;remote-exec&quot; {
+    inline = [
+      &quot;sudo cloud-init status --wait&quot;,
+      &quot;sudo apt-get update&quot;,
+      &quot;sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y nginx&quot;,
+      &quot;sudo systemctl enable --now nginx&quot;
+    ]
+  }
+  provisioner &quot;local-exec&quot; {
+    command = &quot;echo EC2 private IP: ${module.classroom.private_ips[0]}&quot;
+  }
+  provisioner &quot;remote-exec&quot; {
+    when   = destroy
+    inline = [&quot;sudo systemctl stop nginx&quot;]
+  }
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;06-provisioner-lifecycle&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="07-failure-behavior"><h2>Lab 07 / Understand provisioner failures</h2><p class="source">Original material: demo7.txt</p><p>This lab deliberately runs a failing command with on_failure = continue. Terraform can report success even when application setup fails. This is a teaching exercise, not a reliable deployment pattern.</p><div class="flow" role="img" aria-label="📂 Open 07-failure-behavior then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 07-failure-behavior</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/07-failure-behavior</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply and watch for the intentional exit code 1.</li><li>Notice that the later local-exec message still appears. Terraform success does not prove the application is healthy.</li><li>For fail-fast behavior, remove on_failure = continue, then plan -replace=terraform_data.configure and apply the saved plan. Expect failure; restore the setting before retrying.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>The first run completes but explicitly reports an intentional application setup failure. No Nginx is installed.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+resource &quot;terraform_data&quot; &quot;configure&quot; {
+  triggers_replace = module.classroom.instance_ids[0]
+  input            = { host = module.classroom.public_ips[0] }
+  connection {
+    type        = &quot;ssh&quot;
+    user        = &quot;ubuntu&quot;
+    host        = self.input.host
+    private_key = file(pathexpand(var.private_key_path))
+    timeout     = &quot;5m&quot;
+  }
+  provisioner &quot;remote-exec&quot; {
+    on_failure = continue
+    inline     = [&quot;echo Intentional failure for learning; exit 1&quot;]
+  }
+  provisioner &quot;local-exec&quot; {
+    command = &quot;echo Terraform continued; verify your application separately.&quot;
+  }
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;07-failure-behavior&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="08-file-upload"><h2>Lab 08 / Upload and run a shell script</h2><p class="source">Original material: Demo8_file.txt</p><p>The file provisioner copies a local script to EC2. remote-exec then runs it. A script file is easier to read than a long list of inline commands.</p><div class="flow" role="img" aria-label="📂 Open 08-file-upload then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 08-file-upload</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/08-file-upload</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Read script.sh before applying. It installs Nginx and writes a welcome page.</li><li>Apply. Terraform copies script.sh to /tmp and runs it using Bash.</li><li>If you edit the script, plan again: its SHA-256 hash is part of triggers_replace, so setup reruns.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>http://PUBLIC_IP shows Hello from the Terraform classroom.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+resource &quot;terraform_data&quot; &quot;configure&quot; {
+  triggers_replace = [module.classroom.instance_ids[0], filesha256(&quot;${path.module}/script.sh&quot;)]
+  input            = { host = module.classroom.public_ips[0] }
+  connection {
+    type        = &quot;ssh&quot;
+    user        = &quot;ubuntu&quot;
+    host        = self.input.host
+    private_key = file(pathexpand(var.private_key_path))
+    timeout     = &quot;5m&quot;
+  }
+  provisioner &quot;file&quot; {
+    source      = &quot;${path.module}/script.sh&quot;
+    destination = &quot;/tmp/classroom-script.sh&quot;
+  }
+  provisioner &quot;remote-exec&quot; {
+    inline = [&quot;chmod +x /tmp/classroom-script.sh&quot;, &quot;sudo bash /tmp/classroom-script.sh&quot;]
+  }
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>script.sh</summary><pre><code>#!/usr/bin/env bash
+set -euo pipefail
+cloud-init status --wait
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y nginx
+printf &#x27;%s\n&#x27; &#x27;&lt;h1&gt;Hello from the Terraform classroom&lt;/h1&gt;&#x27; &gt; /var/www/html/index.html
+systemctl enable --now nginx
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;08-file-upload&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="09-count"><h2>Lab 09 / Create three instances with count</h2><p class="source">Original material: Demo9.txt + new 2.txt</p><p>count creates indexed copies: [0], [1], [2]. count.index starts at zero. Tags add one so the names end in 1, 2, 3. Three instances cost more than one.</p><div class="flow" role="img" aria-label="📂 Open 09-count then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 09-count</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/09-count</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Review instance_count = 3 in main.tf and count = 3 in terraform_data. Keep them aligned.</li><li>Apply only when you are ready to pay for three instances. Each gets the script.</li><li>Read the public_ips list and visit all three HTTP addresses.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>Three EC2 instances have unique IDs, IPs and numbered tags. All show the welcome page.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source         = &quot;../../modules/classroom&quot;
+  name           = var.lab_name
+  ssh_cidr       = var.ssh_cidr
+  public_key     = file(pathexpand(var.public_key_path))
+  instance_type  = var.instance_type
+  ami_id         = var.ami_id
+  instance_count = 3
+}
+resource &quot;terraform_data&quot; &quot;configure&quot; {
+  count            = 3
+  triggers_replace = [module.classroom.instance_ids[count.index], filesha256(&quot;${path.module}/script.sh&quot;)]
+  input            = { host = module.classroom.public_ips[count.index] }
+  connection {
+    type        = &quot;ssh&quot;
+    user        = &quot;ubuntu&quot;
+    host        = self.input.host
+    private_key = file(pathexpand(var.private_key_path))
+    timeout     = &quot;5m&quot;
+  }
+  provisioner &quot;file&quot; {
+    source      = &quot;${path.module}/script.sh&quot;
+    destination = &quot;/tmp/classroom-script.sh&quot;
+  }
+  provisioner &quot;remote-exec&quot; {
+    inline = [&quot;chmod +x /tmp/classroom-script.sh&quot;, &quot;sudo bash /tmp/classroom-script.sh&quot;]
+  }
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>script.sh</summary><pre><code>#!/usr/bin/env bash
+set -euo pipefail
+cloud-init status --wait
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y nginx
+printf &#x27;%s\n&#x27; &#x27;&lt;h1&gt;Hello from the Terraform classroom&lt;/h1&gt;&#x27; &gt; /var/www/html/index.html
+systemctl enable --now nginx
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;09-count&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="10-vpc-project"><h2>Lab 10 / Build the complete AWS network</h2><p class="source">Original material: Terrafrom_Project_Demo.txt + Basic_Concepts.pptx</p><p>This project adds an explicit network interface with private IP 10.42.1.10 and an Elastic IP. user_data installs Nginx at boot without Terraform SSH provisioners.</p><div class="flow" role="img" aria-label="📂 Open 10-vpc-project then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 10-vpc-project</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/10-vpc-project</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Read the shared module from top to bottom: VPC → subnet → gateway → route table → security group → key pair → ENI → EC2 → Elastic IP.</li><li>Apply. The network interface and EC2 use the same subnet and security group. The Elastic IP depends on EC2 attaching the ENI.</li><li>Wait for cloud-init using SSH: sudo cloud-init status --wait. Open the public IP with HTTP.</li><li>Explain why port 443 is not open: no TLS certificate or HTTPS listener has been configured.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>A stable Elastic IP serves Nginx. EC2 networking shows 10.42.1.10. Verify route 0.0.0.0/0 points to the Internet Gateway.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+  use_eni       = true
+  user_data     = file(&quot;${path.module}/user-data.sh&quot;)
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>user-data.sh</summary><pre><code>#!/usr/bin/env bash
+set -euo pipefail
+cloud-init status --wait
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y nginx
+printf &#x27;%s\n&#x27; &#x27;&lt;h1&gt;Hello from the Terraform classroom&lt;/h1&gt;&#x27; &gt; /var/www/html/index.html
+systemctl enable --now nginx
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;10-vpc-project&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="11-generated-pem"><h2>Lab 11 / Generate, attach, save, and output a PEM key</h2><p class="source">Original material: Added requested demo</p><p>Terraform generates an RSA key pair. AWS receives only the public key through aws_key_pair. local_sensitive_file saves the private PEM on your computer. The EC2 key_name attaches that key pair at launch.</p><div class="flow" role="img" aria-label="📂 Open 11-generated-pem then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 11-generated-pem</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/11-generated-pem</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply this lab. You do not need a pre-existing .pub file here.</li><li>Find classroom-key.pem in this demo folder. Use the SSH command output. On Windows, restrict its ACL using the setup instructions.</li><li>terraform output private_key_pem hides the secret by default; terraform output -raw private_key_pem deliberately reveals it. Avoid displaying or recording it in class.</li><li>Protect terraform.tfstate and backups: sensitive hides terminal output but does not encrypt state. Destroy removes the managed PEM file, so keep no valuable data on this demo instance.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>SSH with classroom-key.pem succeeds. AWS Key Pairs lists the key_name output. The private key is not stored in AWS.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = tls_private_key.ssh.public_key_openssh
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+resource &quot;tls_private_key&quot; &quot;ssh&quot; {
+  algorithm = &quot;RSA&quot;
+  rsa_bits  = 4096
+}
+resource &quot;local_sensitive_file&quot; &quot;pem&quot; {
+  content         = tls_private_key.ssh.private_key_pem
+  filename        = &quot;${path.module}/classroom-key.pem&quot;
+  file_permission = &quot;0600&quot;
+}
+output &quot;private_key_pem&quot; {
+  description = &quot;Private SSH key. Deliberate reveal: terraform output -raw private_key_pem&quot;
+  value       = tls_private_key.ssh.private_key_pem
+  sensitive   = true
+}
+output &quot;pem_file&quot; { value = local_sensitive_file.pem.filename }
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ./classroom-key.pem ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;11-generated-pem&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    tls   = { source = &quot;hashicorp/tls&quot;, version = &quot;~&gt; 4.0&quot; }
+    local = { source = &quot;hashicorp/local&quot;, version = &quot;~&gt; 2.0&quot; }
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="12-iam-role"><h2>Lab 12 / Give EC2 an IAM role</h2><p class="source">Original material: Added requested IAM demo</p><p>An IAM role is a temporary permission badge for a service. A trust policy says who may assume it. A permission policy says what it may do. An instance profile carries the role to EC2; no access keys are placed on the instance.</p><div class="flow" role="img" aria-label="📂 Open 12-iam-role then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 12-iam-role</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/12-iam-role</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply with a training identity allowed to create IAM roles, policies, profiles, and pass this role to EC2.</li><li>Inspect the trust policy: only ec2.amazonaws.com may assume this role.</li><li>Inspect the permission policy: only s3:ListAllMyBuckets is granted. It does not allow reading or writing objects.</li><li>In EC2 → instance → Security, verify the IAM role. Optionally install AWS CLI v2 on EC2 and run aws sts get-caller-identity and aws s3api list-buckets there.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>The instance is attached to the role through the profile. STS on EC2 shows an assumed-role identity rather than your laptop identity.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source           = &quot;../../modules/classroom&quot;
+  name             = var.lab_name
+  ssh_cidr         = var.ssh_cidr
+  public_key       = file(pathexpand(var.public_key_path))
+  instance_type    = var.instance_type
+  ami_id           = var.ami_id
+  instance_profile = aws_iam_instance_profile.ec2.name
+}
+resource &quot;aws_iam_role&quot; &quot;ec2&quot; {
+  name_prefix = &quot;classroom-ec2-&quot;
+  assume_role_policy = jsonencode({
+    Version   = &quot;2012-10-17&quot;
+    Statement = [{ Effect = &quot;Allow&quot;, Principal = { Service = &quot;ec2.amazonaws.com&quot; }, Action = &quot;sts:AssumeRole&quot; }]
+  })
+}
+resource &quot;aws_iam_role_policy&quot; &quot;list_buckets&quot; {
+  role = aws_iam_role.ec2.id
+  policy = jsonencode({
+    Version   = &quot;2012-10-17&quot;
+    Statement = [{ Effect = &quot;Allow&quot;, Action = [&quot;s3:ListAllMyBuckets&quot;], Resource = &quot;*&quot; }]
+  })
+}
+resource &quot;aws_iam_instance_profile&quot; &quot;ec2&quot; {
+  name_prefix = &quot;classroom-ec2-&quot;
+  role        = aws_iam_role.ec2.name
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;12-iam-role&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="13-variables-state"><h2>Lab 13 / Variables, outputs, state, and drift</h2><p class="source">Original material: Advance concepts .txt + Terraform_Understand_Basic_function.txt + new 1.txt</p><p>Variables are inputs; outputs are results; state maps Terraform addresses to AWS IDs. State belongs to this working directory. It is sensitive and must survive until cleanup.</p><div class="flow" role="img" aria-label="📂 Open 13-variables-state then 📋 Review plan then ☁ Build &amp; observe then 🧹 Destroy"><div>📂 Open 13-variables-state</div><b aria-hidden="true">→</b><div>📋 Review plan</div><b aria-hidden="true">→</b><div>☁ Build &amp; observe</div><b aria-hidden="true">→</b><div>🧹 Destroy</div></div><h3>Step by step</h3><ol><li>Complete setup, open <code>demos/13-variables-state</code>, and copy the example variables file to <code>terraform.tfvars</code>. Set your public IPv4 /32 and verify region and key paths.</li><li>Apply and run terraform state list. Inspect module.classroom.aws_instance.web[0] with state show.</li><li>Change the Name tag of the instance manually in AWS. Run plan to see Terraform propose restoring it, then apply.</li><li>Use plan -refresh-only to inspect updates to state without proposing to change AWS. Apply such a plan only after review.</li><li>Use the advanced exercises in the guide for precedence, replacement and state removal. Never delete state to clean up infrastructure.</li></ol><h3>Run inside this folder</h3><pre><code>terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan -out=demo.tfplan
+terraform apply demo.tfplan
+terraform output</code></pre><div class="success"><strong>What you should see</strong><p>The normal plan says no changes after apply. A manually changed managed tag appears as drift.</p></div><p>Files: main.tf calls the module; variables.tf defines inputs; outputs.tf prints results; versions.tf declares providers. Read the full shared code in <a href="modules/classroom/main.tf">modules/classroom/main.tf</a>.</p><h3>Read the complete code</h3><details><summary>main.tf</summary><pre><code># Read ../../modules/classroom/main.tf to see every AWS resource.
+module &quot;classroom&quot; {
+  source        = &quot;../../modules/classroom&quot;
+  name          = var.lab_name
+  ssh_cidr      = var.ssh_cidr
+  public_key    = file(pathexpand(var.public_key_path))
+  instance_type = var.instance_type
+  ami_id        = var.ami_id
+
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;public_ips&quot; { value = module.classroom.public_ips }
+output &quot;private_ips&quot; { value = module.classroom.private_ips }
+output &quot;instance_ids&quot; { value = module.classroom.instance_ids }
+output &quot;key_name&quot; { value = module.classroom.key_name }
+output &quot;ssh_command&quot; {
+  value = &quot;ssh -i ${var.private_key_path} ubuntu@${module.classroom.public_ips[0]}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code># Replace this documentation-only address with YOUR public IPv4 /32.
+ssh_cidr = &quot;203.0.113.10/32&quot;
+region   = &quot;us-east-1&quot;
+# Windows paths: use forward slashes, for example C:/Users/YourName/.ssh/terraform-class.pem.pub
+# public_key_path  = &quot;~/.ssh/terraform-class.pem.pub&quot;
+# private_key_path = &quot;~/.ssh/terraform-class.pem&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;region&quot; {
+  description = &quot;AWS region used for every resource in this lab.&quot;
+  type        = string
+  default     = &quot;us-east-1&quot;
+}
+variable &quot;lab_name&quot; {
+  description = &quot;Unique name for this lab&#x27;s resources.&quot;
+  type        = string
+  default     = &quot;13-variables-state&quot;
+}
+variable &quot;ssh_cidr&quot; {
+  description = &quot;Your current public IPv4 address followed by /32.&quot;
+  type        = string
+  validation {
+    condition     = can(cidrnetmask(var.ssh_cidr)) &amp;&amp; can(regex(&quot;/32$&quot;, var.ssh_cidr))
+    error_message = &quot;Use your own public IPv4 /32, for example 203.0.113.10/32.&quot;
+  }
+}
+variable &quot;public_key_path&quot; {
+  description = &quot;Path to the PUBLIC .pub file, never the private PEM file.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem.pub&quot;
+}
+variable &quot;private_key_path&quot; {
+  description = &quot;Private PEM path on this computer; only provisioner demos read it.&quot;
+  type        = string
+  default     = &quot;~/.ssh/terraform-class.pem&quot;
+}
+variable &quot;instance_type&quot; {
+  description = &quot;Small x86 instance type; check pricing and regional availability.&quot;
+  type        = string
+  default     = &quot;t3.micro&quot;
+}
+variable &quot;ami_id&quot; {
+  description = &quot;Optional Ubuntu x86 AMI override in this region. Empty uses Canonical SSM.&quot;
+  type        = string
+  default     = &quot;&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+provider &quot;aws&quot; {
+  region = var.region
+  default_tags {
+    tags = { Project = &quot;terraform-class&quot;, Lab = var.lab_name }
+  }
+}
+</code></pre></details><h3>Cleanup</h3><pre><code>terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre><p>Run from this same demo folder. Confirm resources disappear in the selected AWS region.</p></section><section id="advanced"><h2>Beyond the demos / core class exercises</h2><h3>Variables: several ways to supply the same input</h3><p>For these examples use demo 13. CLI flags override auto-loaded variable files, which override TF_VAR environment variables, which override defaults. Among automatic files, terraform.tfvars loads before *.auto.tfvars; later applicable assignments win. Keep the final explicit input easy to see.</p><pre><code>terraform plan -var=&quot;instance_type=t3.micro&quot;
+terraform plan -var-file=&quot;custom.tfvars&quot;
+# PowerShell, current session only:
+$env:TF_VAR_instance_type = &quot;t3.micro&quot;
+# Bash equivalent: export TF_VAR_instance_type=t3.micro</code></pre><h3>State inspection and safe recovery</h3><pre><code>terraform state list
+terraform state show &#x27;module.classroom.aws_instance.web[0]&#x27;
+terraform plan -refresh-only
+terraform plan -replace=&#x27;module.classroom.aws_instance.web[0]&#x27; -out=replace.tfplan</code></pre><p>Review the replacement plan before applying it: replacement destroys an instance and its root-disk data. Use <code>-replace</code> instead of the old taint workflow. Normal plan already refreshes resources; prefer reviewed refresh-only plans over blindly running the old refresh command.</p><p><code>terraform state pull</code> prints a full state snapshot that may contain private keys. Do not display it during a recording or send it to Git. For a deliberate state-rm exercise, first keep a protected state backup and note the real instance ID. Removing an entry does <strong>not</strong> destroy AWS infrastructure. Re-import it before cleanup:</p><pre><code># Advanced exercise only, in demo 13 after noting the actual instance ID:
+terraform state rm &#x27;module.classroom.aws_instance.web[0]&#x27;
+# Do NOT apply while the address is missing. Restore management:
+terraform import &#x27;module.classroom.aws_instance.web[0]&#x27; i-YOUR_ACTUAL_INSTANCE_ID
+terraform plan</code></pre><p>Verify the import and normal plan before destroy. If an imported instance is replaced, inspect AMI and other configuration differences first. Do not change provider region as a drift experiment: it points Terraform at a different API location.</p><h3>Cross-resource references, lists, comments, and local commands</h3><p><code>aws_subnet.public.id</code> feeds the route-table association and ENI. <code>aws_key_pair.lab.key_name</code> feeds EC2. These expressions create dependencies automatically. This is same-account resource referencing; cross-account access additionally needs an authorized provider/role setup. The count lab demonstrates lists and zero-based indexes. Comments use #, // or /* ... */.</p><p>For a local-only exercise, use the code below in a new empty folder. It creates no cloud infrastructure and replaces the old null_resource example with Terraform’s built-in terraform_data.</p><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+}
+resource &quot;terraform_data&quot; &quot;local_demo&quot; {
+  provisioner &quot;local-exec&quot; {
+    command = &quot;echo Local Terraform demo completed&quot;
+  }
+}</code></pre><h3>Formatting, validation, and logging</h3><p>Run fmt before review and validate after init. To teach validation, temporarily add <code>sky = "blue"</code> inside an aws_instance resource: validate should reject the unsupported argument. Remove it before continuing. TRACE logging may expose secrets and produce large files; use it only for diagnosis, keep logs outside Git, and disable it afterwards.</p><pre><code>$env:TF_LOG = &quot;TRACE&quot;
+$env:TF_LOG_PATH = &quot;./terraform-debug.log&quot;
+terraform plan
+Remove-Item Env:TF_LOG
+Remove-Item Env:TF_LOG_PATH</code></pre><h3>EIP and S3 attribute exercise</h3><p>Demo 10 uses the current <code>domain = "vpc"</code> Elastic IP argument and outputs its public_ip via the module. To practice S3 attributes, add the following to demo 13 with a globally unique bucket name. Leave it empty, apply, inspect the output, then destroy. Never put confidential files in a classroom bucket.</p><pre><code>variable &quot;bucket_name&quot; { type = string }
+resource &quot;aws_s3_bucket&quot; &quot;practice&quot; {
+  bucket = var.bucket_name
+}
+output &quot;bucket_arn&quot; { value = aws_s3_bucket.practice.arn }</code></pre><p>Provide bucket_name in terraform.tfvars before planning. A populated bucket can block destroy; remove only your own test objects deliberately. The demo is an exercise rather than a pre-created bucket.</p></section><section id="troubleshooting"><h2>When something goes wrong</h2><table><thead><tr><th>Symptom</th><th>Check next</th></tr></thead><tbody><tr><td>terraform / aws is not recognized</td><td>Check installation, PATH and open a new terminal.</td></tr><tr><td>No valid credential sources / expired token</td><td>Select AWS_PROFILE, re-run SSO login and verify STS. Remove stale credential environment variables.</td></tr><tr><td>AccessDenied</td><td>Read the denied API action. Check caller policy, permission boundary and organization controls. For demo 12 check scoped iam:PassRole too.</td></tr><tr><td>Invalid AMI / SSM access failure</td><td>Use the same region and an x86 Ubuntu image. Check ssm:GetParameter for the public Canonical path; a manual ami_id still requires SSM read in this teaching module.</td></tr><tr><td>SSH timeout</td><td>Check running instance, public IP, current /32, route, Internet Gateway, security group, network ACL and local firewall. Your network may block port 22.</td></tr><tr><td>Permission denied (publickey)</td><td>Use ubuntu, the matching PEM, correct key_name and restricted file permissions.</td></tr><tr><td>HTTP does not load</td><td>Use http://, port 80 and the allowed client IP. Wait for cloud-init, then check systemctl status nginx and /var/log/cloud-init-output.log.</td></tr><tr><td>remote-exec failed</td><td>First test manual SSH. Inspect package-manager and cloud-init logs. Fix the cause, then plan a replacement of the failed terraform_data resource if needed.</td></tr><tr><td>Resource quota / capacity error</td><td>Check regional quotas and chosen availability zone/type. Do not keep retrying blindly.</td></tr><tr><td>State lock or dependency destroy error</td><td>Wait for the active Terraform process. Do not force-unlock an active run. Remove manual attachments that block deletion, then retry reviewed cleanup.</td></tr><tr><td>SSH host identification changed</td><td>A replacement can change host keys. Verify the new fingerprint before removing the old known_hosts entry.</td></tr></tbody></table></section><section id="git"><h2>Keep the training folder in Git</h2><p>Later is a separate local Git repository containing only the cleaned course. The original notes remain one directory above it. Do not run git add from the parent folder.</p><pre><code>git status
+git add .
+git diff --cached --stat
+git diff --cached
+git commit -m &quot;Add Terraform training labs and guide&quot;</code></pre><p>Inspect the staged diff before committing. Commit .tf files, scripts, docs, HTML and generated .terraform.lock.hcl files. Do not commit PEM files, credentials, state, plans, logs or personal .tfvars files. The ignore rules protect these generated file types.</p><p>To share later, create an empty private repository in your own Git hosting account, then set its remote and push from Later:</p><pre><code>git remote add origin https://github.com/YOUR_USER/terraform-training.git
+git push -u origin main</code></pre><p>No GitHub repository or remote is created automatically by this course folder. Demo 03 separately teaches creating one with Terraform; keep its destroy lifecycle separate from a repository you intend to retain.</p></section><section id="references"><h2>Official references & verification</h2><p>Prepared from the supplied class notes and slide text; official references checked on 14 November 2026. Console labels, pricing and provider behavior can change. Follow the linked official instructions when a screen differs.</p><ul><li><a href="https://developer.hashicorp.com/terraform/install">Terraform installation</a></li><li><a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">AWS CLI installation</a></li><li><a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-prereqs.html">AWS account and CLI prerequisites</a></li><li><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html">IAM Identity Center CLI login</a></li><li><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-authentication-user.html">IAM user access-key authentication</a></li><li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2_instance-profiles.html">EC2 IAM instance profiles</a></li><li><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs">AWS provider resource reference</a></li><li><a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/eip">Elastic IP arguments</a></li><li><a href="https://developer.hashicorp.com/terraform/language/values/outputs">Sensitive outputs and state</a></li><li><a href="https://registry.terraform.io/providers/hashicorp/tls/latest/docs/resources/private_key">TLS private key storage considerations</a></li><li><a href="https://registry.terraform.io/providers/integrations/github/latest/docs">GitHub provider</a></li><li><a href="https://documentation.ubuntu.com/aws/aws-how-to/instances/find-ubuntu-images/">Canonical Ubuntu images</a></li></ul><p>See <a href="docs/SOURCE-MAP.md">the source map</a> and <a href="docs/VALIDATION.md">validation report</a>. Cloud deployment is a learner action; this guide does not claim an AWS account was created or a live demo was executed.</p></section><footer>Terraform Classroom · Local, self-contained guide · No external scripts, fonts or images required.</footer></main><script>document.querySelectorAll('pre').forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent='Copy';b.setAttribute('aria-label','Copy code block');b.onclick=async()=>{const text=p.querySelector('code').textContent;try{await navigator.clipboard.writeText(text);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}catch{const r=document.createRange();r.selectNodeContents(p.querySelector('code'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: Ctrl+C'}};p.prepend(b)});document.querySelector('#filter').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('.nav a').forEach(a=>a.hidden=!a.textContent.toLowerCase().includes(q))});document.querySelector('#print').onclick=()=>{const opened=[...document.querySelectorAll('details')].filter(d=>!d.open);opened.forEach(d=>d.open=true);window.print();opened.forEach(d=>d.open=false)};if('IntersectionObserver' in window){const ob=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+e.target.id))}})},{rootMargin:'-5% 0px -75% 0px'});document.querySelectorAll('section').forEach(s=>ob.observe(s))}</script></body></html>

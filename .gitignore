@@ -1,0 +1,14 @@
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.pem
+*.key
+*.tfvars
+!*.tfvars.example
+crash.log
+*.log
+private_ips.txt
+sample.txt
+.env
+.aws/
