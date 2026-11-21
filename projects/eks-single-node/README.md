@@ -2,6 +2,8 @@
 
 Open [guide.html](guide.html) for the visual walkthrough. This folder is an independent Terraform project inside the existing `latest` Git repository. It does not use the EC2 classroom module.
 
+Open [architecture.html](architecture.html) for the separate architecture plan: interactive SVG blueprint, traffic paths, IAM trust boundaries, subnet/address plan, resource ownership, creation order, design decisions and acceptance/cleanup checks.
+
 The HTML guide explains every resource's purpose, important settings, dependencies and Console/kubectl verification. It covers all 15 Terraform resource blocks (20 explicitly managed instances after for_each), three data-source blocks, local values, inputs/outputs, AWS-managed underlying objects and the application YAML. It includes an AWS connection diagram, creation order, searchable resource explanations, expandable exact source code and a print/save-PDF button.
 
 After editing Terraform files or this README, rebuild the guide with `python tools/build_guide.py` from this project folder. The builder rejects undocumented added/removed resource blocks so explanations cannot silently lose coverage.

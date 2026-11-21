@@ -25,6 +25,18 @@ The browser access host was unavailable, so the new HTML guide was checked struc
 
 The guide explains every resource's purpose, key settings, dependencies and verification, plus data sources, locals, IAM authentication/authorization, addon roles and the sample application. Its expandable resource code and source appendix are generated from the actual project files. Browser visual verification remains unconfirmed.
 
+## Separate architecture plan
+
+- Added architecture.html without changing any Terraform infrastructure configuration.
+- Checked the topology, address ranges, IAM roles/policies and resource inventory against network.tf, iam.tf and main.tf.
+- The plan distinguishes illustrative worker placement from the managed group's two-subnet eligibility, and the one-worker lab from the future production options.
+- Architecture HTML: 18 unique IDs and 23 valid local/anchor links. The updated guide now has 40 valid links after linking to the plan.
+- Embedded SVG parsed as valid XML; all arrow-marker references resolve; the three highlighted traffic path groups match their controls.
+- Architecture JavaScript passed `node --check`.
+- Parent course structural and credential/private-key scan passed.
+
+Interactive highlighting, visual layout and print appearance have not been verified in a browser. The browser access host was unavailable during the preceding guide work; this plan's validation is structural, not a browser rendering claim. No AWS resources were created.
+
 ## Recheck
 
 From this project folder:

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Architecture plan for the Terraform single-worker EKS lab in North Virginia: AWS layout, traffic, IAM, dependencies and operational decisions.">
+<title>EKS Architecture Plan | North Virginia single-worker lab</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:#edf3f8;color:#18354c;font:17px/1.75 system-ui,sans-serif}header{background:#102e46;color:white;padding:52px max(24px,calc((100vw - 1200px)/2))}header .eyebrow{color:#8dddd5}h1{font-size:clamp(36px,5vw,62px);line-height:1.1;margin:18px 0 24px}header p{max-width:79ch;color:#d4e4ef;font-size:20px}.eyebrow{font-size:13px;text-transform:uppercase;letter-spacing:1.8px;font-weight:800;color:#297c82}.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}header a{color:#b4e7ee}.actions button,button.flow-button{border:1px solid #9fb9cb;border-radius:6px;background:white;color:#173e58;padding:10px 14px;font:inherit;font-size:14px;cursor:pointer}button:hover,button[aria-pressed="true"]{background:#d7eee9;border-color:#2f8d7d}main{max-width:1250px;margin:auto;padding:28px 24px 60px}nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px}nav a{font-size:14px;padding:8px 12px;background:white;border:1px solid #c5d8e5;border-radius:6px;text-decoration:none}a{color:#146c89}section{background:white;border:1px solid #cfdeea;border-radius:12px;margin:24px 0;padding:30px 34px}h2{font-size:28px;line-height:1.3;margin:0 0 22px}h3{font-size:21px;margin:28px 0 14px}p,li{max-width:100ch}li{margin:10px 0}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.facts div{padding:18px;background:#edf5fa;border:1px solid #c5dbe9;border-radius:8px}.facts b,.facts span{display:block}.facts b{font-size:23px}.facts span{font-size:14px;color:#526c80}.callout{padding:18px 22px;background:#fff1dd;border-left:5px solid #cc8c2d;border-radius:5px;margin:22px 0}.callout p{margin:8px 0}.good{background:#e8f5ee;border-color:#3d9274}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid #d2e0eb;text-align:left;padding:13px;vertical-align:top}th{background:#edf4f9}td:first-child{font-weight:650}code{font-family:Consolas,monospace;font-size:.88em;background:#eaf1f7;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}pre{background:#102e46;color:#e4f3fc;padding:22px;border-radius:8px;overflow:auto;font-size:14px;line-height:1.7}pre code{background:none;padding:0;overflow-wrap:normal}.diagram-wrap{overflow-x:auto;border:1px solid #c7dae8;border-radius:10px;background:#f8fbfe}svg.blueprint{display:block;width:100%;min-width:780px;height:auto}svg text{font-family:system-ui,sans-serif;fill:#19384f;font-size:17px}svg .small{font-size:14px;fill:#4a687f}svg .label{font-size:19px;font-weight:750}svg .region{fill:#eef5fb;stroke:#6295bb;stroke-width:2}svg .vpc{fill:#f4faf7;stroke:#549884;stroke-width:2;stroke-dasharray:8 5}svg .subnet{fill:#e6f0fa;stroke:#86afcc;stroke-width:1.6}svg .managed{fill:#e5e5fb;stroke:#959cce;stroke-width:1.6}svg .compute{fill:#fff0d8;stroke:#d1a35c;stroke-width:1.6}svg .local{fill:#def2ed;stroke:#71aa9a;stroke-width:1.6}svg .muted-box{fill:#f8fbfe;stroke:#a8bfce;stroke-width:1.5;stroke-dasharray:6 5}svg .flow{fill:none;stroke-width:3;transition:opacity .15s,stroke-width .15s}svg .admin{stroke:#216da8}svg .private{stroke:#338364}svg .egress{stroke:#c28325}svg .diagram-tag{font-weight:700;font-size:15px}.dimmed{opacity:.13}.selected{stroke-width:5!important}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.legend span{padding-left:14px;border-left:5px solid}.caption{font-size:14px;color:#4d6b80}.sequence{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:22px 0}.sequence>div{flex:1;min-width:160px;border:1px solid #c1d8e8;background:#edf5fa;border-radius:8px;padding:17px;font-size:15px}.sequence>span{align-self:center;color:#47828c}.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.role{border:1px solid #c3d7e5;border-top:5px solid #6988b0;background:#f7fafd;border-radius:8px;padding:20px}.role h3{margin-top:0}.role p{font-size:15px}.role.node{border-top-color:#bd924c}.role.admin{border-top-color:#4a9c82}.timeline{border-left:3px solid #519b9d;padding-left:24px}.timeline div{padding:8px 0 16px}.timeline p{margin:7px 0}footer{font-size:14px;color:#4e6d82;padding-top:22px}:focus-visible{outline:3px solid #cf9029;outline-offset:4px}@media(max-width:700px){main{padding:18px 12px}section{padding:23px 17px}.facts{grid-template-columns:1fr 1fr}.role-grid{grid-template-columns:1fr}.sequence{display:block}.sequence>div{margin:9px 0}.sequence>span{display:block;text-align:center;transform:rotate(90deg)}h2{font-size:24px}}@media print{header{background:white;color:black;padding:20px 0}header p,header .eyebrow{color:black}body{background:white;font-size:11pt}main{max-width:none;padding:0}section{border:0;padding:18px 0;box-shadow:none}nav,.actions,.toolbar{display:none}.diagram-wrap{overflow:visible}svg.blueprint{min-width:0;width:100%}.dimmed{opacity:1}pre{white-space:pre-wrap;background:#eee;color:black}h2,h3{break-after:avoid}.role-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">Terraform classroom / architecture plan</div>
+<h1>A clear plan for<br>your single-worker EKS lab.</h1>
+<p>The AWS boundaries, network paths, identities and build sequence behind the project. Designed to match the Terraform files in this folder and to be explainable before you run a single apply.</p>
+<div class="actions"><a href="guide.html">Open the resource-by-resource guide</a><a href="README.md">Open the deployment runbook</a><button id="print-plan" type="button">Print / save PDF</button></div>
+</header>
+<main>
+<nav aria-label="Architecture sections"><a href="#scope">Design brief</a><a href="#blueprint">AWS blueprint</a><a href="#traffic">Traffic paths</a><a href="#identity">IAM and access</a><a href="#addressing">Network plan</a><a href="#inventory">Resource ownership</a><a href="#deployment">Deployment order</a><a href="#decisions">Design decisions</a><a href="#operations">Checks and cleanup</a><a href="#future">Production evolution</a></nav>
+
+<section id="scope">
+<div class="eyebrow">Design brief</div><h2>One small cluster you can understand end to end</h2>
+<div class="facts"><div><b>us-east-1</b><span>North Virginia</span></div><div><b>1 worker</b><span>Normal operating count</span></div><div><b>2 subnets</b><span>Different eligible AZs</span></div><div><b>Local access</b><span>IAM + kubectl over HTTPS</span></div></div>
+<p><strong>Goal:</strong> provision a new VPC and a managed EKS cluster, run one small application on one managed EC2 worker, and access it from your local computer. The application is viewed through a local port-forward.</p>
+<p><strong>Baseline:</strong> cluster <code>classroom-eks</code>, Kubernetes <code>1.37</code>, worker <code>t3.small</code>, Amazon Linux 2023 x86 and a 20 GiB root EBS volume. These are project defaults, not a live discovery of a deployed account. Verify regional Kubernetes support and capacity before applying.</p>
+<div class="callout"><strong>Cost boundary</strong><p>EKS standard-support control plane pricing is $0.10/hour, approximately $73 for 730 hours, before the EC2 worker, EBS, public IPv4, data transfer and taxes. Eligible credits may offset charges; this is not a guaranteed free-tier design. There is no NAT Gateway or load balancer in this plan.</p></div>
+<p><strong>Availability boundary:</strong> the AWS-managed control plane is highly available, but this application's worker capacity is not. Two subnets do not mean two active workers. An update or failure can interrupt the application, and managed updates can temporarily add worker instances.</p>
+</section>
+
+<section id="blueprint">
+<div class="eyebrow">Logical infrastructure view</div><h2>The AWS architecture blueprint</h2>
+<p>Select a path to highlight it. On a narrow screen, scroll the diagram horizontally. Worker placement in subnet a is illustrative: the managed group may launch its one worker in either eligible subnet.</p>
+<div class="toolbar" role="group" aria-label="Highlight diagram traffic"><button class="flow-button" data-path="all" aria-pressed="true" type="button">All paths</button><button class="flow-button" data-path="admin" aria-pressed="false" type="button">Local API access</button><button class="flow-button" data-path="private" aria-pressed="false" type="button">Private worker access</button><button class="flow-button" data-path="egress" aria-pressed="false" type="button">Worker internet egress</button></div>
+<div class="diagram-wrap">
+<svg class="blueprint" viewBox="0 0 1160 1040" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">Single-worker EKS cluster in North Virginia</title>
+<desc id="diagram-desc">A local computer reaches the AWS-managed EKS public API over HTTPS, limited to the user's public IPv4 /32. The private API communicates with one worker through cluster interfaces in a VPC. Two public subnets in separate availability zones share one route table and Internet Gateway. The worker uses a public IPv4 for outbound registry and AWS endpoint access. No NAT Gateway or load balancer is created.</desc>
+<defs><marker id="arrow-admin" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#216da8"/></marker><marker id="arrow-private" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#338364"/></marker><marker id="arrow-egress" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#c28325"/></marker></defs>
+<rect class="local" x="360" y="18" width="440" height="100" rx="12"/>
+<text class="label" x="580" y="48" text-anchor="middle">Your local computer</text><text x="580" y="77" text-anchor="middle">AWS CLI profile + kubectl + browser</text><text class="small" x="580" y="101" text-anchor="middle">No PEM key or SSH session required</text>
+<rect class="region" x="45" y="166" width="1070" height="850" rx="18"/>
+<text class="label" x="72" y="194">AWS Region: us-east-1 / North Virginia</text>
+<rect class="managed" x="230" y="228" width="700" height="100" rx="12"/>
+<text class="label" x="580" y="260" text-anchor="middle">AWS-managed EKS control plane</text><text x="580" y="288" text-anchor="middle">Kubernetes API + coordination services</text><text class="small" x="580" y="312" text-anchor="middle">Managed service boundary / not a worker in your VPC</text>
+<path class="flow admin" data-flow="admin" d="M580 118 L580 228" marker-end="url(#arrow-admin)"/>
+<text class="diagram-tag" x="607" y="143">HTTPS :443 + IAM token</text><text class="small" x="607" y="162">Public API: your IPv4 /32 only</text>
+<rect class="vpc" x="90" y="386" width="980" height="504" rx="14"/>
+<text class="label" x="112" y="416">Your VPC: 10.60.0.0/16 / DNS enabled</text>
+<rect class="local" x="285" y="444" width="590" height="62" rx="9"/>
+<text x="580" y="470" text-anchor="middle">Private API connectivity + cluster interfaces</text><text class="small" x="580" y="492" text-anchor="middle">EKS-managed cluster security group protects communications</text>
+<path class="flow private" data-flow="private" d="M580 328 L580 444" marker-end="url(#arrow-private)"/>
+<text class="diagram-tag" x="605" y="357">Private endpoint</text>
+<rect class="subnet" x="120" y="540" width="440" height="205" rx="10"/>
+<rect class="subnet" x="600" y="540" width="440" height="205" rx="10"/>
+<text class="label" x="142" y="570">Public subnet a</text><text class="small" x="142" y="595">10.60.1.0/24 / eligible AZ A</text>
+<text class="label" x="622" y="570">Public subnet b</text><text class="small" x="622" y="595">10.60.2.0/24 / eligible AZ B</text>
+<rect class="compute" x="145" y="620" width="390" height="105" rx="10"/>
+<text class="label" x="340" y="648" text-anchor="middle">ONE managed EC2 worker</text><text x="340" y="675" text-anchor="middle">t3.small / AL2023 / 20 GiB root disk</text><text class="small" x="340" y="700" text-anchor="middle">CNI + kube-proxy + CoreDNS + Nginx pod</text>
+<rect class="muted-box" x="625" y="620" width="390" height="105" rx="10"/>
+<text x="820" y="654" text-anchor="middle">Alternative worker placement</text><text class="small" x="820" y="682" text-anchor="middle">Not a second active worker</text><text class="small" x="820" y="705" text-anchor="middle">Two subnets / one desired worker total</text>
+<path class="flow private" data-flow="private" d="M445 506 L445 620" marker-end="url(#arrow-private)"/>
+<path class="flow private" data-flow="private" d="M715 506 L715 620" stroke-dasharray="7 6" marker-end="url(#arrow-private)"/>
+<rect class="local" x="195" y="797" width="440" height="60" rx="9"/>
+<text x="415" y="823" text-anchor="middle">Shared public route table</text><text class="small" x="415" y="846" text-anchor="middle">Two subnet associations / 0.0.0.0/0 to IGW</text>
+<rect class="compute" x="770" y="797" width="260" height="60" rx="9"/>
+<text x="900" y="832" text-anchor="middle">Internet Gateway</text>
+<path class="flow egress" data-flow="egress" d="M340 725 L340 797" marker-end="url(#arrow-egress)"/>
+<path class="flow egress" data-flow="egress" d="M820 745 L820 770 L610 770 L610 797" stroke-dasharray="7 6" marker-end="url(#arrow-egress)"/>
+<path class="flow egress" data-flow="egress" d="M635 827 L770 827" marker-end="url(#arrow-egress)"/>
+<rect class="muted-box" x="645" y="938" width="415" height="57" rx="9"/>
+<text x="852" y="962" text-anchor="middle">Public registries and AWS endpoints</text><text class="small" x="852" y="984" text-anchor="middle">Outbound connections using worker public IPv4</text>
+<path class="flow egress" data-flow="egress" d="M900 857 L900 938" marker-end="url(#arrow-egress)"/>
+<text class="small" x="115" y="933">Solid paths: illustrated placement</text><text class="small" x="115" y="959">Dashed paths: alternative subnet placement</text><text class="small" x="115" y="985">Arrows show logical paths, not every packet hop</text>
+</svg>
+</div>
+<div class="legend"><span style="border-color:#216da8">Local administrative API access</span><span style="border-color:#338364">Private cluster-to-worker path</span><span style="border-color:#c28325">Public worker egress</span></div>
+<p id="flow-description" class="caption" aria-live="polite">All paths shown. Return traffic and AWS internal implementation details are simplified. The two public subnets share the same route table; a public subnet does not mean its inbound ports are open.</p>
+</section>
+
+<section id="traffic">
+<div class="eyebrow">Three connections to understand</div><h2>How traffic moves through this design</h2>
+<h3>Local administration: laptop to Kubernetes API</h3>
+<div class="sequence"><div>Choose the local AWS profile and refresh SSO if required.</div><span>&rarr;</span><div>kubectl uses AWS CLI to obtain a short-lived EKS authentication token.</div><span>&rarr;</span><div>Connect over HTTPS to the public EKS API from the allowed IPv4 /32.</div><span>&rarr;</span><div>EKS access entry identifies you; its access policy authorizes your request.</div></div>
+<p>Your IAM identity also needs <code>eks:DescribeCluster</code> for <code>update-kubeconfig</code>. The allowlist provides network reachability; it is not an IAM permission. A correct IAM role cannot bypass a wrong public IP allowlist.</p>
+<h3>Worker operation: private API and outbound access</h3>
+<p>The worker uses the private EKS endpoint to register and communicate with the API. EKS-managed security-group rules allow the necessary control-plane/node communication. The worker's public IPv4 is used for outbound public endpoint and image-registry access through the subnet route table and Internet Gateway. No NAT Gateway is needed in this public-subnet lab.</p>
+<p>The API's <code>public_access_cidrs</code> applies to public API requests, not private worker API connectivity. VPC CNI assigns pod network addresses; kube-proxy implements Kubernetes Service routing; CoreDNS resolves cluster Service names.</p>
+<h3>Application viewing: local browser to a selected pod</h3>
+<div class="sequence"><div>Browser opens<br><strong>localhost:8080</strong></div><span>&rarr;</span><div>kubectl port-forward opens an authenticated API tunnel.</div><span>&rarr;</span><div>Port-forward resolves Service hello to a matching application pod.</div><span>&rarr;</span><div>Nginx responds on pod port 80; the response returns through the tunnel.</div></div>
+<pre><code>kubectl port-forward -n demo service/hello 8080:80</code></pre>
+<p>Keep that command running. The application Service is <code>ClusterIP</code>; the port-forward targets a matching pod rather than making the internal Service publicly reachable. This does not create a load balancer or require inbound port 80 on the worker.</p>
+</section>
+
+<section id="identity">
+<div class="eyebrow">Trust and authorization plan</div><h2>Three identities, three different jobs</h2>
+<div class="role-grid">
+<div class="role"><h3>EKS service role</h3><p><strong>Trusted by:</strong> <code>eks.amazonaws.com</code></p><p><strong>Attached policy:</strong> AmazonEKSClusterPolicy</p><p><strong>Purpose:</strong> permits the AWS EKS service to manage its cluster-related AWS operations.</p><p><strong>Code:</strong> <code>aws_iam_role.cluster</code> and its policy attachment.</p></div>
+<div class="role node"><h3>Worker EC2 role</h3><p><strong>Trusted by:</strong> <code>ec2.amazonaws.com</code></p><p><strong>Attached policies:</strong> AmazonEKSWorkerNodePolicy, AmazonEC2ContainerRegistryPullOnly and AmazonEKS_CNI_Policy.</p><p><strong>Purpose:</strong> worker operations, ECR pulls and CNI networking in this small lab.</p><p><strong>Code:</strong> <code>aws_iam_role.node</code> and three attachments.</p></div>
+<div class="role admin"><h3>Your local IAM identity</h3><p><strong>Provided by:</strong> your existing IAM user or role behind the local AWS profile.</p><p><strong>Cluster authorization:</strong> STANDARD EKS access entry + AmazonEKSClusterAdminPolicy at cluster scope.</p><p><strong>Purpose:</strong> local kubectl administration, without putting access keys on the worker.</p><p><strong>Code:</strong> local_admin entry and association in iam.tf.</p></div>
+</div>
+<p><strong>A trust policy answers “Who may assume this role?”</strong> A permission policy answers “Which AWS actions may it perform?” An EKS access policy answers “Which Kubernetes actions may this recognized identity perform?” These are related but separate mechanisms.</p>
+<div class="callout good"><strong>Local access configuration</strong><p>Set <code>admin_principal_arn</code> to the full existing IAM user/role ARN, including any role path. Do not use the temporary STS assumed-role session ARN. This lab checks for a same-account principal and grants that identity full cluster administration. Use a dedicated training identity.</p></div>
+<p>The cluster uses <code>authentication_mode = "API"</code> and disables implicit creator admin access. The explicit local access resources are therefore essential. EKS handles the managed worker's node-role entry separately. The CNI shares the node role here; a production design should separate workload permissions deliberately.</p>
+</section>
+
+<section id="addressing">
+<div class="eyebrow">Addressing and access matrix</div><h2>Network settings you can verify</h2>
+<div class="table"><table><thead><tr><th>Component</th><th>Planned setting</th><th>Reason</th></tr></thead><tbody>
+<tr><td>VPC</td><td>10.60.0.0/16; DNS support and hostnames enabled</td><td>Provides the project network and DNS behavior needed by the cluster.</td></tr>
+<tr><td>Public subnet a</td><td>10.60.1.0/24; first eligible AZ</td><td>Cluster interfaces and potential worker placement.</td></tr>
+<tr><td>Public subnet b</td><td>10.60.2.0/24; second eligible AZ</td><td>Meets EKS's cross-AZ subnet requirement; another eligible worker location.</td></tr>
+<tr><td>AZ selection</td><td>Available standard AZs; exclude use1-az3</td><td>AZ names vary by account. The project excludes the physical zone ID unsupported by EKS in this region.</td></tr>
+<tr><td>Subnet capacity</td><td>/24 = 256 total IPv4 addresses, 251 generally usable after five AWS reservations</td><td>Leaves room for this small lab's interfaces and pod addresses.</td></tr>
+<tr><td>Public IPv4 assignment</td><td>Enabled on both subnets</td><td>Lets the public worker use internet egress without NAT.</td></tr>
+<tr><td>Default route</td><td>0.0.0.0/0 to the Internet Gateway, applied to both subnets</td><td>A routing destination, not an inbound allow-all security rule.</td></tr>
+<tr><td>Private API</td><td>Enabled</td><td>Worker/API traffic stays on private connectivity.</td></tr>
+<tr><td>Public API</td><td>Enabled; only local_public_ip_cidr, with /32 validation</td><td>Allows the chosen local network to administer the cluster.</td></tr>
+<tr><td>Service addresses</td><td>EKS assigns the Kubernetes IPv4 Service CIDR; this project does not pin it</td><td>ClusterIP addresses differ from VPC worker/pod addresses. Check for overlaps before connecting other networks.</td></tr>
+<tr><td>IPv6</td><td>Not configured</td><td>Keeps the lab's address family and routing simple.</td></tr>
+</tbody></table></div>
+<h3>Connection matrix</h3>
+<div class="table"><table><thead><tr><th>Source</th><th>Destination</th><th>Path / control</th></tr></thead><tbody>
+<tr><td>Local computer</td><td>Public EKS Kubernetes API</td><td>HTTPS 443; public /32 allowlist + AWS token + EKS access policy.</td></tr>
+<tr><td>Worker</td><td>Private EKS API</td><td>HTTPS 443 on private connectivity; cluster security-group communication and worker identity.</td></tr>
+<tr><td>Control plane</td><td>Worker kubelet</td><td>Private communication, including kubelet TCP 10250, protected by EKS-managed cluster/node security-group behavior.</td></tr>
+<tr><td>Worker / pods</td><td>Registries and public AWS endpoints</td><td>Outbound internet, commonly HTTPS 443, through the shared route table and Internet Gateway. Default outbound rules are broader than a strict production allowlist.</td></tr>
+<tr><td>Cluster workloads</td><td>CoreDNS</td><td>Cluster DNS, normally UDP/TCP 53. No custom Kubernetes NetworkPolicy is installed.</td></tr>
+<tr><td>Local browser</td><td>Sample Nginx pod</td><td>Local 8080 through the kubectl API tunnel to pod 80. No public application endpoint.</td></tr>
+<tr><td>Public internet</td><td>Worker SSH / public application port</td><td>This Terraform configuration adds no inbound SSH, NodePort or public web rule.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="inventory">
+<div class="eyebrow">Ownership and Terraform mapping</div><h2>Who creates each architectural component?</h2>
+<div class="table"><table><thead><tr><th>Architectural component</th><th>Terraform address / owner</th><th>Explicit instances</th></tr></thead><tbody>
+<tr><td>VPC</td><td><code>aws_vpc.lab</code></td><td>1</td></tr>
+<tr><td>Internet Gateway</td><td><code>aws_internet_gateway.lab</code></td><td>1</td></tr>
+<tr><td>Public subnets</td><td><code>aws_subnet.public["a"]</code>, <code>["b"]</code></td><td>2</td></tr>
+<tr><td>Shared route table</td><td><code>aws_route_table.public</code> with inline default route</td><td>1</td></tr>
+<tr><td>Subnet route associations</td><td><code>aws_route_table_association.public</code></td><td>2</td></tr>
+<tr><td>Cluster role + policy attachment</td><td><code>aws_iam_role.cluster</code>, <code>aws_iam_role_policy_attachment.cluster</code></td><td>2</td></tr>
+<tr><td>Worker role + three policy attachments</td><td><code>aws_iam_role.node</code>, <code>aws_iam_role_policy_attachment.node</code></td><td>4</td></tr>
+<tr><td>Managed EKS control plane</td><td><code>aws_eks_cluster.lab</code></td><td>1</td></tr>
+<tr><td>Local access entry + access policy association</td><td><code>aws_eks_access_entry.local_admin</code>, <code>aws_eks_access_policy_association.local_admin</code></td><td>2</td></tr>
+<tr><td>Networking managed addons</td><td><code>aws_eks_addon.network</code>: vpc-cni and kube-proxy</td><td>2</td></tr>
+<tr><td>One-worker managed node group</td><td><code>aws_eks_node_group.single</code></td><td>1</td></tr>
+<tr><td>DNS managed addon</td><td><code>aws_eks_addon.dns</code>: coredns</td><td>1</td></tr>
+<tr><td><strong>Total explicitly managed by this configuration</strong></td><td><strong>15 resource blocks, expanded by for_each</strong></td><td><strong>20</strong></td></tr>
+</tbody></table></div>
+<p><strong>Read-only lookups:</strong> availability zones, current caller identity and three compatible addon versions. These are data sources, not newly created infrastructure. <code>local.public_subnets</code> is an in-memory Terraform map.</p>
+<p><strong>Created by EKS/managed services:</strong> cluster security group, cluster interfaces, the managed worker's Auto Scaling/launch details, EC2 instance, root volume and profile plumbing. These underlying objects are not included in the explicit 20 count. Inspect them, but manage their lifecycle through the cluster/node group rather than manually deleting them.</p>
+<p><strong>Created later by kubectl:</strong> namespace <code>demo</code>, Deployment <code>hello</code>, its one application pod and a ClusterIP Service. System addon pods and application pods share the worker; pods are not extra EC2 nodes.</p>
+</section>
+
+<section id="deployment">
+<div class="eyebrow">Build and dependency plan</div><h2>Creation order follows dependencies</h2>
+<div class="timeline">
+<div><strong>Prepare the local inputs</strong><p>Confirm AWS profile/account, public IPv4/32, underlying IAM principal ARN, supported Kubernetes version and permissions.</p></div>
+<div><strong>Build network and IAM branches</strong><p>Create the VPC, gateway, subnets, route table and associations. Cluster and worker roles/policy attachments can be prepared in parallel.</p></div>
+<div><strong>Create the EKS control plane</strong><p>Wait for cluster-role permissions and public route associations. Configure private/public endpoints and API-based access management.</p></div>
+<div><strong>Register local access and network addons</strong><p>After cluster creation, the local access entry/policy and the vpc-cni/kube-proxy addon resources can be configured. Compatible addon versions are read using the selected Kubernetes version.</p></div>
+<div><strong>Launch the managed worker</strong><p>The node group waits for all worker policy attachments and the network addon resources. The single worker starts in one eligible public subnet and joins via the private API.</p></div>
+<div><strong>Install CoreDNS</strong><p>Wait for the node group so the DNS pods have available worker capacity.</p></div>
+<div><strong>Connect locally and validate an application</strong><p>Write kubeconfig, verify one Ready node and healthy system pods, apply app.yaml, then use port-forward to localhost.</p></div>
+</div>
+<p>Terraform does not execute files from top to bottom in filename order. References and <code>depends_on</code> define a dependency graph. Independent branches can run at the same time. Creation completion is not a substitute for checking workload health.</p>
+</section>
+
+<section id="decisions">
+<div class="eyebrow">Architecture decision record</div><h2>Why the lab is designed this way</h2>
+<div class="table"><table><thead><tr><th>Decision</th><th>Benefit for this class</th><th>Tradeoff / practical limit</th></tr></thead><tbody>
+<tr><td>AWS-managed EKS control plane</td><td>No manual master-node setup or etcd administration.</td><td>Cluster-hour charges apply even when no app is running.</td></tr>
+<tr><td>One On-Demand worker</td><td>Simple, predictable starting capacity with fewer moving parts than Spot.</td><td>No worker redundancy; application downtime on worker disruption. Updates can add temporary capacity.</td></tr>
+<tr><td>Two public subnets, no NAT Gateway</td><td>Meets EKS subnet requirements while avoiding the NAT Gateway hourly fee.</td><td>Workers have public IPv4 addresses and internet egress; public IPv4 and transfer can still incur charges.</td></tr>
+<tr><td>Private API plus restricted public API</td><td>Private worker traffic and convenient local administration.</td><td>Your public egress IP must remain correct. A network/VPN change can interrupt local access.</td></tr>
+<tr><td>Explicit local admin access entry</td><td>Clear, inspectable identity mapping instead of relying on implicit creator permissions.</td><td>The chosen training identity receives broad cluster administration; it must be chosen deliberately.</td></tr>
+<tr><td>CNI permissions on node role</td><td>Fewer identity components for a first lab.</td><td>Permissions are shared at node level. Separate workload identities for a hardened design.</td></tr>
+<tr><td>Managed networking and DNS addons</td><td>Compatible versions can be resolved and tracked through Terraform.</td><td>most_recent selection can change later plans; OVERWRITE conflict handling can replace manual addon customization.</td></tr>
+<tr><td>ClusterIP + local port-forward</td><td>Tests the application without paying for an AWS load balancer.</td><td>Only available while your tunnel runs; not an external service publishing design.</td></tr>
+<tr><td>STANDARD version support policy</td><td>Avoids deliberately staying on the higher-priced extended-support tier.</td><td>AWS may auto-upgrade when standard support ends. Monitor the support calendar or delete the short-lived lab.</td></tr>
+<tr><td>Local Terraform state for learning</td><td>Easy to inspect and run from one computer.</td><td>Not a shared team backend. Protect state, keep it out of Git and preserve it until cleanup finishes.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="operations">
+<div class="eyebrow">Acceptance and lifecycle plan</div><h2>What proves the architecture is working?</h2>
+<div class="table"><table><thead><tr><th>Acceptance check</th><th>Expected result</th><th>Where to verify</th></tr></thead><tbody>
+<tr><td>Identity is correct</td><td>Expected account and authorized IAM user/role behind the local session.</td><td><code>aws sts get-caller-identity</code> and EKS Access tab.</td></tr>
+<tr><td>Network is ready</td><td>Two eligible AZs, public IPv4 assignment, both route associations, Internet Gateway default route.</td><td>Terraform outputs and VPC Console.</td></tr>
+<tr><td>Control plane is ready</td><td>ACTIVE cluster; private endpoint enabled; public access limited to your /32.</td><td>EKS Console / DescribeCluster.</td></tr>
+<tr><td>Worker capacity is ready</td><td>Node group ACTIVE; exactly one Ready node in normal operation.</td><td><code>kubectl get nodes -o wide</code>.</td></tr>
+<tr><td>Cluster services are ready</td><td>aws-node and kube-proxy DaemonSets ready; CoreDNS pods running.</td><td><code>kubectl get pods -n kube-system</code>.</td></tr>
+<tr><td>Application runs</td><td>Deployment hello becomes available in namespace demo.</td><td><code>kubectl rollout status deployment/hello -n demo</code>.</td></tr>
+<tr><td>Local application access works</td><td>Nginx welcome page at localhost:8080 while the tunnel runs.</td><td>Your browser after port-forward.</td></tr>
+<tr><td>Cleanup completes</td><td>Terraform state empty; cluster, worker and managed network resources removed; manually added cloud-backed objects accounted for.</td><td>Terraform state list plus EKS/EC2/VPC consoles.</td></tr>
+</tbody></table></div>
+<h3>Connect after creation</h3>
+<pre><code># PowerShell, from this Terraform project folder:
+$env:AWS_PROFILE = "terraform-class"
+aws sts get-caller-identity
+$clusterName = terraform output -raw cluster_name
+aws eks update-kubeconfig --region us-east-1 --name $clusterName --alias $clusterName
+kubectl get nodes -o wide
+kubectl get pods -n kube-system
+kubectl apply -f app.yaml
+kubectl rollout status deployment/hello -n demo --timeout=180s
+kubectl port-forward -n demo service/hello 8080:80</code></pre>
+<p>Use the <a href="guide.html">full HTML guide</a> for prerequisites, deployment commands and troubleshooting. No resource in this plan stores an SSH private key. update-kubeconfig selects a local context; keep your AWS profile session available for future kubectl token requests.</p>
+<h3>Cleanup sequence</h3>
+<ol><li>Stop port-forward and remove the sample application with <code>kubectl delete -f app.yaml</code>.</li><li>If you added load balancers, ingresses, persistent volumes or controllers, remove them through Kubernetes and wait for AWS cleanup before destroying the cluster.</li><li>Run <code>terraform plan -destroy -out=destroy.tfplan</code>, review it, then <code>terraform apply destroy.tfplan</code> from this project folder.</li><li>Check <code>terraform state list</code> and inspect AWS for leftovers. Do not delete state or the project before cleanup.</li></ol>
+<div class="callout"><strong>Stopping the application does not stop EKS billing.</strong><p>Deleting pods or scaling workers down leaves the managed control plane running. Destroy the disposable cluster and its infrastructure when the class finishes.</p></div>
+</section>
+
+<section id="future">
+<div class="eyebrow">Future architecture options</div><h2>How this lab could evolve for a real service</h2>
+<p>The items below are design changes to consider, not resources already implemented in this project.</p>
+<div class="table"><table><thead><tr><th>Area</th><th>Possible production evolution</th></tr></thead><tbody>
+<tr><td>Worker availability</td><td>Multiple workers across AZs, suitable autoscaling and capacity limits, application replicas, disruption budgets and topology rules.</td></tr>
+<tr><td>Network exposure</td><td>Private worker subnets with planned NAT/VPC endpoint egress; private administrative connectivity through VPN or another approved access path.</td></tr>
+<tr><td>Application publishing</td><td>Ingress/load-balancer controller, managed TLS certificates, DNS and deliberate public/private exposure. These introduce additional resources and costs.</td></tr>
+<tr><td>Workload permissions</td><td>Separate pod/workload identities, scoped IAM and narrower human Kubernetes permissions.</td></tr>
+<tr><td>Network controls</td><td>Explicit security boundaries and Kubernetes network policies, with DNS and application dependencies considered.</td></tr>
+<tr><td>Observability and security</td><td>Control-plane audit/log settings, metrics, alarms, image scanning, patch and addon upgrade processes.</td></tr>
+<tr><td>Data and recovery</td><td>Application persistence architecture, appropriate storage drivers, tested backup and recovery procedures.</td></tr>
+<tr><td>Terraform collaboration</td><td>A secure remote state backend with encryption, locking, limited access, and reviewed CI/CD plans.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="references">
+<h2>References and verification boundary</h2>
+<p>This plan describes the existing source configuration; it is not a record of a deployed AWS account. Documentation references were checked during preparation on 21 November 2026. Actual permissions, quotas, capacity, version availability and workload behavior require verification in your own account.</p>
+<ul><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html">EKS VPC and subnet requirements</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html">EKS security-group behavior</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html">EKS access entries</a> and <a href="https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html">local kubeconfig</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/eks-networking-add-ons.html">Networking addons</a> and <a href="https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html">node IAM role</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/managed-node-update-behavior.html">Managed node update behavior</a></li><li><a href="https://aws.amazon.com/eks/pricing/">EKS pricing</a></li><li><a href="VALIDATION.md">Project verification report</a> and <a href="guide.html">complete resource guide</a></li></ul>
+</section>
+<footer>Single-worker EKS architecture plan. Offline HTML with embedded SVG diagrams; no external fonts, image libraries or scripts required. Teaching symbols and shapes are not official AWS architecture icons.</footer>
+</main>
+<script>
+const descriptions={all:'All paths shown. Return traffic and AWS internal implementation details are simplified. The two public subnets share the same route table; a public subnet does not mean its inbound ports are open.',admin:'Local API access: your laptop connects to the public EKS endpoint over HTTPS 443. Your public IPv4 must be allowed, and your AWS identity must have an EKS access entry and the appropriate authorization.',private:'Private worker access: the worker uses the private API path within the VPC. The diagram includes the alternative subnet placement; only one worker is desired. EKS-managed security-group rules protect cluster/node communication.',egress:'Worker egress: the public worker uses its assigned public IPv4, the subnet route association, shared default route and Internet Gateway to reach registries and public endpoints. There is no NAT Gateway.'};
+document.querySelectorAll('[data-path]').forEach(button=>button.addEventListener('click',()=>{const path=button.dataset.path;document.querySelectorAll('[data-path]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.querySelectorAll('[data-flow]').forEach(line=>{line.classList.toggle('dimmed',path!=='all'&&line.dataset.flow!==path);line.classList.toggle('selected',path!=='all'&&line.dataset.flow===path)});document.querySelector('#flow-description').textContent=descriptions[path]}));
+document.querySelector('#print-plan').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>
