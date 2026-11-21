@@ -2,6 +2,10 @@
 
 Open [guide.html](guide.html) for the visual walkthrough. This folder is an independent Terraform project inside the existing `latest` Git repository. It does not use the EC2 classroom module.
 
+The HTML guide explains every resource's purpose, important settings, dependencies and Console/kubectl verification. It covers all 15 Terraform resource blocks (20 explicitly managed instances after for_each), three data-source blocks, local values, inputs/outputs, AWS-managed underlying objects and the application YAML. It includes an AWS connection diagram, creation order, searchable resource explanations, expandable exact source code and a print/save-PDF button.
+
+After editing Terraform files or this README, rebuild the guide with `python tools/build_guide.py` from this project folder. The builder rejects undocumented added/removed resource blocks so explanations cannot silently lose coverage.
+
 ## Cost first: EKS is not guaranteed free-tier
 
 As checked on 21 November 2026, EKS standard-support control plane pricing is **$0.10/hour** (about **$73 for 730 hours**) before the worker EC2 instance, its 20 GiB EBS root volume, public IPv4, data transfer, taxes and any other resources. Eligible AWS credits may offset bills; check your account plan and credit eligibility. Do not assume a free EC2 allowance pays the EKS control-plane fee.

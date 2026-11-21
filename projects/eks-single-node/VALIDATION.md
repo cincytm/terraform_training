@@ -14,6 +14,17 @@ No live AWS plan/apply/destroy was performed. No cluster has been provisioned by
 
 The browser access host was unavailable, so the new HTML guide was checked structurally but not visually in a browser.
 
+## Expanded resource guide
+
+- Rebuilt guide.html directly from the current Terraform files and README using tools/build_guide.py.
+- Verified exact coverage of all **15 resource blocks**, with explanations of the **20 explicitly managed instances** produced by this configuration. The count excludes AWS-created underlying objects, data lookups and Kubernetes application objects.
+- Verified 38 unique HTML IDs, all 39 guide links/anchor references, UTF-8 metadata, and removal of the old diagram's broken question-mark symbols.
+- Embedded JavaScript passed `node --check`; resource filtering and print helpers still require interactive browser verification.
+- Parent course structural and credential/private-key scan passed.
+- This guide-only change does not alter Terraform infrastructure configuration; the prior Terraform validation and mock test results above remain applicable to that unchanged code.
+
+The guide explains every resource's purpose, key settings, dependencies and verification, plus data sources, locals, IAM authentication/authorization, addon roles and the sample application. Its expandable resource code and source appendix are generated from the actual project files. Browser visual verification remains unconfirmed.
+
 ## Recheck
 
 From this project folder:
