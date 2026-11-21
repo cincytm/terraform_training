@@ -1,0 +1,8 @@
+# Replace with YOUR current public IPv4/32. This example is rejected by validation.
+ssh_cidr = "203.0.113.10/32"
+# This existing key pair must be in us-east-1 and match your PEM file.
+key_pair_name    = "kubernetes"
+private_key_path = "~/.ssh/kubernetes.pem"
+instance_type   = "t3.micro"
+# Optional: pin a verified regional Ubuntu x86 AMI for a stable class session.
+# ami_id = "YOUR_VERIFIED_UBUNTU_AMI_ID"

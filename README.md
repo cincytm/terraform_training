@@ -9,6 +9,7 @@ Start with AWS account safety, tool installation, profile authentication and SSH
 - `docs/SOURCE-MAP.md`: original notes mapped to the rewritten labs.
 - `docs/VALIDATION.md`: actual verification and limits.
 - `projects/eks-single-node/`: simple North Virginia EKS project, one worker, VPC/subnets and local kubectl connection guide. EKS incurs charges; it is not guaranteed free-tier.
+- `projects/ec2-vpc-simple/`: corrected standalone EC2/VPC/ENI/Elastic IP web-server project from the class notes, with local SSH steps.
 
 This is the clean local Git repository. Original class files remain unchanged outside it. Do not add the parent folder to Git: the old notes contain credential-shaped examples. New examples use AWS profiles, never embedded credentials.
 
