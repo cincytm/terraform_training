@@ -1,0 +1,399 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simple EKS ? One worker in North Virginia</title><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;font:17px/1.75 system-ui,sans-serif;color:#16324d;background:#eef3f8}header{background:#112e4c;color:white;padding:55px max(24px,calc((100vw - 1080px)/2));}header p{max-width:780px;color:#d9e8f6}header small{color:#8edbd4;font-weight:750;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(34px,5vw,58px);line-height:1.12;margin:18px 0}header a{color:#b4e9f0}main{max-width:1128px;margin:auto;padding:28px 24px 70px}article{background:white;border:1px solid #d6e1ec;border-radius:12px;padding:34px 42px}h2{font-size:26px;line-height:1.3;margin:48px 0 20px;border-top:1px solid #d6e1ec;padding-top:30px}h2:first-of-type{margin-top:24px}a{color:#146b89}pre{background:#102b44;color:#e5f3ff;padding:22px;border-radius:9px;overflow:auto;font-size:14px;line-height:1.7}code{font-family:Consolas,monospace}p code,li code,td code{background:#ecf2f7;color:#23466a;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}li{margin:9px 0}nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}nav a{font-size:14px;background:white;padding:8px 12px;border:1px solid #d0dfec;border-radius:6px;text-decoration:none}.diagram{text-align:center;background:#f5f9fd;border:1px solid #c9dceb;border-radius:10px;padding:24px}.laptop{background:#d9f2ed;border:1px solid #7cbcaf;display:inline-block;padding:16px 26px;border-radius:8px}.connection{font-size:14px;padding:15px}.control{background:#dddffa;border:1px solid #a3a9e6;border-radius:8px;padding:18px}.vpc{border:2px dashed #5f99b4;padding:22px;margin-top:24px;border-radius:10px}.subnets{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}.subnets>div{background:#e2f0fc;padding:20px;border:1px solid #8db2d1;border-radius:8px}.worker{background:#fff0d9;border:1px solid #e2b36f;padding:15px;border-radius:7px}.cost{background:#fff1dc;border-left:5px solid #c98526;padding:18px 24px;margin-bottom:24px}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:12px;border:1px solid #d2dfec;text-align:left;vertical-align:top}th{background:#edf4fa}summary{cursor:pointer;font-weight:650}details{border:1px solid #d3dfeb;border-radius:8px;padding:15px;margin:12px 0}footer{font-size:14px;color:#53718b;padding-top:24px}:focus-visible{outline:3px solid #c68018;outline-offset:4px}@media(max-width:680px){main{padding:18px 12px}article{padding:22px 17px}.subnets{grid-template-columns:1fr}.vpc{padding:14px}pre{padding:16px}h2{font-size:23px}}@media print{nav{display:none}body{background:white;font-size:11pt}main,article{padding:0;border:0}header{padding:20px 0;background:white;color:black}header p,header small{color:black}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee;color:black}h2{break-after:avoid}}</style></head><body><header><small>Terraform classroom ? hands-on project</small><h1>Your first EKS cluster.<br>One worker. Local access.</h1><p>Build the AWS network, create a small Kubernetes cluster, connect from your laptop, and open your first application. North Virginia / us-east-1.</p><a href="../../index.html">Back to the Terraform course</a></header><main><div class="cost"><strong>EKS is not guaranteed free-tier.</strong> The standard-support control plane costs $0.10 per hour, plus EC2, storage and public IPv4. AWS credits may offset charges. Destroy after your demo.</div><nav aria-label="Project steps"><a href="#lesson-1">Cost first: EKS is not guaranteed free-tier</a><a href="#lesson-2">What Terraform creates</a><a href="#lesson-3">1. Tools and AWS access</a><a href="#lesson-4">2. Set two important values</a><a href="#lesson-5">3. Create the cluster</a><a href="#lesson-6">4. Connect from your local computer</a><a href="#lesson-7">5. Test an application without a paid load balancer</a><a href="#lesson-8">6. Clean up and stop charges</a><a href="#lesson-9">Troubleshooting</a><a href="#lesson-10">Files</a><a href="#lesson-11">Official references</a></nav><article><div class="diagram" role="img" aria-label="Your laptop connects by HTTPS from its public IP to the EKS API. EKS controls one worker in a VPC with two public subnets in different availability zones."><div class="laptop">?? Your local computer<br>AWS profile + kubectl</div><div class="connection">HTTPS 443 ? only your public IPv4 /32<br>?</div><div class="control">? AWS-managed EKS control plane<br>Kubernetes 1.37 ? us-east-1</div><div class="vpc"><strong>VPC ? 10.60.0.0/16</strong><div class="connection">Private EKS API endpoint ? worker</div><div class="subnets"><div><strong>Public subnet A</strong><br>10.60.1.0/24 ? availability zone A</div><div><strong>Public subnet B</strong><br>10.60.2.0/24 ? availability zone B</div></div><div class="worker">?? One managed worker in ONE of these subnets<br>t3.small ? Amazon Linux 2023 ? 20 GiB EBS</div><p>Internet Gateway + public route + worker public IPv4<br>No NAT Gateway ? No cloud load balancer ? No inbound SSH</p></div></div><p>Read the steps below in order. This folder is an independent Terraform project inside the existing <code>latest</code> Git repository. It does not use the EC2 classroom module.</p>
+<h2 id="lesson-1">Cost first: EKS is not guaranteed free-tier</h2>
+<p>As checked on 21 November 2026, EKS standard-support control plane pricing is <strong>$0.10/hour</strong> (about <strong>$73 for 730 hours</strong>) before the worker EC2 instance, its 20 GiB EBS root volume, public IPv4, data transfer, taxes and any other resources. Eligible AWS credits may offset bills; check your account plan and credit eligibility. Do not assume a free EC2 allowance pays the EKS control-plane fee.</p>
+<p>This lab avoids NAT Gateways and load balancers. It uses one On-Demand <code>t3.small</code> (2 GiB) for enough room for Kubernetes system pods and a tiny application. It is not labelled free-tier. Burst CPU credits may also affect EC2 charges. Spot is omitted to keep the first lab predictable.</p>
+<p>One node means <strong>one EC2 worker in steady state</strong>, not one control-plane server. AWS manages a highly available control plane. There is no application high availability with one worker; updates/replacements can temporarily create extra instances. Destroy when finished; scaling workers down does not stop the EKS cluster fee. If a zero AWS bill is mandatory, use local kind/minikube instead of EKS.</p>
+<h2 id="lesson-2">What Terraform creates</h2>
+<pre><code>Local laptop: AWS profile + kubectl
+          | HTTPS 443, only YOUR public IP/32
+          v
+AWS-managed EKS API/control plane (Kubernetes 1.37)
+          | private endpoint and cluster security group
+          v
+VPC 10.60.0.0/16, DNS enabled
+  +-- Public subnet A: 10.60.1.0/24, first eligible AZ
+  +-- Public subnet B: 10.60.2.0/24, second eligible AZ
+       One managed node group spanning these subnets
+       Exactly one desired worker; it lands in ONE subnet
+       Amazon Linux 2023 + t3.small + 20 GiB root disk
+  +-- Route table: 0.0.0.0/0 -&gt; Internet Gateway
+       Worker public IPv4 -&gt; ECR/package internet access</code></pre>
+<p>EKS needs at least two subnets in different availability zones even with one worker. The project selects two available standard AZs, excluding the unsupported physical zone ID <code>use1-az3</code> (AZ letter names vary by account). These are public subnets to avoid the hourly NAT Gateway fee. The node uses the private API endpoint, so its public IP does not need to be added to the laptop allowlist. EKS manages the cluster security group; this project adds no inbound SSH, NodePort or public app rules. No PEM key is required. For a production design, use private worker subnets and deliberate egress, workload IAM, auditing and multiple workers.</p>
+<h2 id="lesson-3">1. Tools and AWS access</h2>
+<p>Install Terraform 1.6+ within major 1, current AWS CLI v2, and kubectl matching the cluster minor version (1.37), or within one minor version. Official install links are below. Use an existing non-root training profile, preferably SSO.</p>
+<pre><code>terraform version
+aws --version
+kubectl version --client
+$env:AWS_PROFILE = &quot;terraform-class&quot;
+# For an SSO profile:
+aws sso login --profile terraform-class
+aws sts get-caller-identity</code></pre>
+<p>Bash equivalent: <code>export AWS_PROFILE=terraform-class</code>; the remaining aws/terraform/kubectl commands are the same. If using access-key authentication instead of SSO, configure it privately with <code>aws configure --profile terraform-class</code>; do not add credentials to .tf files.</p>
+<p>Your provisioning identity needs permissions to manage this VPC/network, EKS cluster/node groups/addons/access entries, IAM roles/policy attachments, required service-linked roles, and <code>iam:PassRole</code> for the cluster/node roles. Organization policies, boundaries, regional quotas and account plans can prevent creation. Let your administrator supply scoped training permissions.</p>
+<p>Check EKS availability and standard-support versions in the requested region:</p>
+<pre><code>aws eks describe-cluster-versions --region us-east-1 --query &quot;clusterVersions[?status==&#x27;STANDARD_SUPPORT&#x27;].clusterVersion&quot; --output table</code></pre>
+<p>The default is 1.37, listed by AWS in standard support when prepared. If it is unavailable in your account/region, choose a version shown by that command, and use matching kubectl. Do not choose an extended-support version to save money. The configuration requests STANDARD support; AWS may auto-upgrade the cluster when standard support ends. Addon versions are resolved for the chosen Kubernetes version at plan/apply time and may change on later plans.</p>
+<h2 id="lesson-4">2. Set two important values</h2>
+<p>From the <code>latest</code> directory:</p>
+<pre><code>Set-Location projects/eks-single-node
+Copy-Item terraform.tfvars.example terraform.tfvars</code></pre>
+<p>Edit <code>terraform.tfvars</code>:</p>
+<ol><li><code>local_public_ip_cidr</code>: your laptop/network&#x27;s current <strong>public IPv4/32</strong>. Find it from a trusted public-IP lookup or AWS Console&#x27;s “My IP” helper. A home private address such as 192.168.x.x is not correct. Replace the example; validation deliberately rejects it. If using a VPN, use that network&#x27;s public egress IP.</li><li><code>admin_principal_arn</code>: the existing <strong>IAM user or IAM role</strong> behind your local AWS profile. This grants full Kubernetes administrator access to this lab cluster. Do not use root, the new node role or a temporary STS session ARN.</li></ol>
+<p>For an IAM user, <code>aws sts get-caller-identity</code> returns its usable IAM user ARN. For an SSO/assumed-role profile it returns an STS ARN, such as <code>arn:aws:sts::&lt;account&gt;:assumed-role/&lt;role&gt;/&lt;session&gt;</code>; that cannot be put in an EKS access entry. Obtain the original IAM role ARN from IAM → Roles (including any role path). SSO role ARNs often include an <code>aws-reserved/sso.amazonaws.com/.../</code> path. Ask your administrator if you cannot see it. Do not guess or simply replace <code>sts</code> with <code>iam</code>.</p>
+<p>For a custom role profile, <code>aws configure get role_arn --profile terraform-class</code> may show the role ARN; SSO profiles often do not have that setting. Use the same account as the cluster for this simple project. A different deployment identity is allowed, but your local connection must actually use the identity you authorize here.</p>
+<p>The region is fixed to <strong>us-east-1 (US East, North Virginia)</strong> in versions.tf. No access key, secret key or private SSH key is put in variables.</p>
+<h2 id="lesson-5">3. Create the cluster</h2>
+<pre><code>terraform init
+terraform fmt -check
+terraform validate
+terraform plan -out=eks.tfplan
+# Read the plan and its costs before this next command:
+terraform apply eks.tfplan
+terraform output</code></pre>
+<p>Allow roughly 15–30 minutes, sometimes longer. Terraform creates network and IAM roles, the EKS control plane, CNI/kube-proxy addons, the one-node managed group, CoreDNS, and your local IAM access entry/policy. The node role carries CNI permissions for this small lab; in production, separate CNI permissions using a workload identity.</p>
+<p>The public API accepts only your /32. IAM access is also required: network access alone is not enough. The IAM roles on the cluster and node have different jobs from your local Kubernetes administrator.</p>
+<h2 id="lesson-6">4. Connect from your local computer</h2>
+<p>Stay in this folder, select the same authorized profile, then run:</p>
+<pre><code>$env:AWS_PROFILE = &quot;terraform-class&quot;
+aws sts get-caller-identity
+$clusterName = terraform output -raw cluster_name
+aws eks update-kubeconfig --region us-east-1 --name $clusterName --alias $clusterName
+kubectl config current-context
+kubectl get nodes -o wide
+kubectl wait --for=condition=Ready nodes --all --timeout=300s
+kubectl get pods -n kube-system</code></pre>
+<p>For Bash, set <code>export AWS_PROFILE=terraform-class</code>, then <code>clusterName=$(terraform output -raw cluster_name)</code>; the AWS command uses <code>--name &quot;$clusterName&quot; --alias &quot;$clusterName&quot;</code>.</p>
+<p>Expected: one node is <code>Ready</code>; CNI, kube-proxy and CoreDNS become <code>Running</code>. CoreDNS may have two pods on the one node; two pods do not mean two EC2 nodes. <code>update-kubeconfig</code> writes/merges cluster settings into your home kubeconfig and selects its context. It does not download a permanent admin token: kubectl invokes AWS CLI to get temporary tokens. Keep AWS credentials/SSO sessions available on the laptop.</p>
+<h2 id="lesson-7">5. Test an application without a paid load balancer</h2>
+<pre><code>kubectl apply -f app.yaml
+kubectl rollout status deployment/hello -n demo --timeout=180s
+kubectl get pods,svc -n demo
+kubectl port-forward -n demo service/hello 8080:80</code></pre>
+<p>Keep that terminal open and visit <strong>http://localhost:8080</strong>. The Nginx welcome page should appear. Ctrl+C stops forwarding. The included service is ClusterIP, not LoadBalancer: no cloud load balancer or public inbound app port is needed. The sample uses the official Nginx image&#x27;s moving <code>stable</code> tag on ECR Public; for durable workloads pin a verified digest and review image updates.</p>
+<h2 id="lesson-8">6. Clean up and stop charges</h2>
+<p>Stop port-forward, then run in this exact project folder:</p>
+<pre><code>kubectl delete -f app.yaml
+terraform plan -destroy -out=destroy.tfplan
+terraform apply destroy.tfplan
+terraform state list</code></pre>
+<p>The state list should be empty. If you created extra LoadBalancer services, ingresses, storage/PVCs or controllers, delete them through Kubernetes and wait for AWS cleanup <strong>before</strong> destroying the cluster; otherwise chargeable resources can remain and block VPC deletion. Do not delete the project or state before destroy. Check the EKS, EC2, volumes and VPC consoles in us-east-1 afterwards.</p>
+<p>Optional: remove the retired context using <code>kubectl config delete-context classroom-eks</code> (or your actual alias). Local kubeconfig cleanup is separate from AWS deletion.</p>
+<h2 id="lesson-9">Troubleshooting</h2>
+<div class="table"><table><thead><tr><th>Problem</th><th>First check</th></tr></thead><tbody><tr><td>API timeout</td><td>Your current public IPv4 must equal local_public_ip_cidr. Update the variable and run a reviewed Terraform apply if your network changes. Local firewall/VPN must permit HTTPS 443.</td></tr><tr><td>Unauthorized / Forbidden</td><td>STS identity must match the IAM user/role in the EKS access entry. Check EKS → Access and the cluster admin policy. Refresh SSO login. Access changes can take a short time to propagate.</td></tr><tr><td>update-kubeconfig denied</td><td>Local identity needs AWS <code>eks:DescribeCluster</code> permission in addition to Kubernetes authorization.</td></tr><tr><td>Node creation failed</td><td>Check node group health, IAM attachments, EC2 quota/capacity, subnet public IP assignment and Internet Gateway route. Keep private endpoint enabled for node-to-API access.</td></tr><tr><td>Pending pod</td><td>One small worker has limited memory and pod IP slots. Check kubectl describe pod -n demo and avoid adding large apps.</td></tr><tr><td>ImagePullBackOff</td><td>Describe the pod; check the registry tag, DNS and node outbound internet access.</td></tr><tr><td>AccessDenied creating IAM/EKS</td><td>Ask the account administrator for the denied action; do not hard-code another person&#x27;s keys.</td></tr><tr><td>Destroy cannot remove VPC</td><td>Remove Kubernetes-created load balancers, network interfaces or other manual attachments first.</td></tr></tbody></table></div>
+<h2 id="lesson-10">Files</h2>
+<ul><li><code>network.tf</code>: VPC, two public subnets, Internet Gateway and public routes.</li><li><code>iam.tf</code>: cluster/node roles and explicit local administrator access.</li><li><code>main.tf</code>: EKS control plane, managed addons and exactly one desired worker.</li><li><code>variables.tf</code> / <code>terraform.tfvars.example</code>: safe inputs, no credentials.</li><li><code>outputs.tf</code>: names, endpoint and local connection command.</li><li><code>app.yaml</code>: one Nginx pod with an internal service.</li><li><code>VALIDATION.md</code>: checks actually run and verification limits.</li></ul>
+<h2 id="lesson-11">Official references</h2>
+<ul><li><a href="https://aws.amazon.com/eks/pricing/">EKS pricing</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/network-reqs.html">EKS VPC and subnet requirements</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html">EKS versions and support calendar</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/create-kubeconfig.html">Connect local kubectl</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html">EKS access entries</a></li><li><a href="https://docs.aws.amazon.com/eks/latest/userguide/install-kubectl.html">Install kubectl</a></li><li><a href="https://developer.hashicorp.com/terraform/install">Terraform installation</a></li><li><a href="https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html">AWS CLI installation</a></li></ul><h2 id="source">Read the complete project code</h2><details><summary>app.yaml</summary><pre><code>apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hello
+  template:
+    metadata:
+      labels:
+        app: hello
+    spec:
+      containers:
+        - name: nginx
+          image: public.ecr.aws/docker/library/nginx:stable
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector:
+    app: hello
+  ports:
+    - port: 80
+      targetPort: 80
+</code></pre></details><details><summary>iam.tf</summary><pre><code>data &quot;aws_caller_identity&quot; &quot;current&quot; {}
+
+resource &quot;aws_iam_role&quot; &quot;cluster&quot; {
+  name_prefix = &quot;${var.cluster_name}-control-&quot;
+  assume_role_policy = jsonencode({
+    Version = &quot;2012-10-17&quot;
+    Statement = [{
+      Effect    = &quot;Allow&quot;
+      Principal = { Service = &quot;eks.amazonaws.com&quot; }
+      Action    = &quot;sts:AssumeRole&quot;
+    }]
+  })
+}
+
+resource &quot;aws_iam_role_policy_attachment&quot; &quot;cluster&quot; {
+  role       = aws_iam_role.cluster.name
+  policy_arn = &quot;arn:aws:iam::aws:policy/AmazonEKSClusterPolicy&quot;
+}
+
+resource &quot;aws_iam_role&quot; &quot;node&quot; {
+  name_prefix = &quot;${var.cluster_name}-node-&quot;
+  assume_role_policy = jsonencode({
+    Version = &quot;2012-10-17&quot;
+    Statement = [{
+      Effect    = &quot;Allow&quot;
+      Principal = { Service = &quot;ec2.amazonaws.com&quot; }
+      Action    = &quot;sts:AssumeRole&quot;
+    }]
+  })
+}
+
+resource &quot;aws_iam_role_policy_attachment&quot; &quot;node&quot; {
+  for_each = toset([
+    &quot;AmazonEKSWorkerNodePolicy&quot;,
+    &quot;AmazonEC2ContainerRegistryPullOnly&quot;,
+    &quot;AmazonEKS_CNI_Policy&quot;
+  ])
+  role       = aws_iam_role.node.name
+  policy_arn = &quot;arn:aws:iam::aws:policy/${each.value}&quot;
+}
+
+# Explicit local administrator access; do not rely on hidden creator permissions.
+resource &quot;aws_eks_access_entry&quot; &quot;local_admin&quot; {
+  cluster_name  = aws_eks_cluster.lab.name
+  principal_arn = var.admin_principal_arn
+  type          = &quot;STANDARD&quot;
+  lifecycle {
+    precondition {
+      condition     = split(&quot;:&quot;, var.admin_principal_arn)[4] == data.aws_caller_identity.current.account_id
+      error_message = &quot;For this simple lab, the administrator must be in the same AWS account as the cluster.&quot;
+    }
+  }
+}
+
+resource &quot;aws_eks_access_policy_association&quot; &quot;local_admin&quot; {
+  cluster_name  = aws_eks_cluster.lab.name
+  principal_arn = aws_eks_access_entry.local_admin.principal_arn
+  policy_arn    = &quot;arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy&quot;
+  access_scope { type = &quot;cluster&quot; }
+}
+</code></pre></details><details><summary>main.tf</summary><pre><code>resource &quot;aws_eks_cluster&quot; &quot;lab&quot; {
+  name     = var.cluster_name
+  role_arn = aws_iam_role.cluster.arn
+  version  = var.kubernetes_version
+
+  # Manage the three core addons explicitly below.
+  bootstrap_self_managed_addons = false
+  access_config {
+    authentication_mode                         = &quot;API&quot;
+    bootstrap_cluster_creator_admin_permissions = false
+  }
+  # Avoid automatically entering the more expensive extended-support tier.
+  # AWS can auto-upgrade when standard support ends; destroy the lab promptly.
+  upgrade_policy { support_type = &quot;STANDARD&quot; }
+  vpc_config {
+    subnet_ids              = [for subnet in aws_subnet.public : subnet.id]
+    endpoint_private_access = true
+    endpoint_public_access  = true
+    public_access_cidrs     = [var.local_public_ip_cidr]
+  }
+  depends_on = [
+    aws_iam_role_policy_attachment.cluster,
+    aws_route_table_association.public
+  ]
+}
+
+data &quot;aws_eks_addon_version&quot; &quot;core&quot; {
+  for_each           = toset([&quot;vpc-cni&quot;, &quot;kube-proxy&quot;, &quot;coredns&quot;])
+  addon_name         = each.value
+  kubernetes_version = aws_eks_cluster.lab.version
+  most_recent        = true
+}
+
+# Networking must be available when the managed node first joins.
+resource &quot;aws_eks_addon&quot; &quot;network&quot; {
+  for_each                    = toset([&quot;vpc-cni&quot;, &quot;kube-proxy&quot;])
+  cluster_name                = aws_eks_cluster.lab.name
+  addon_name                  = each.value
+  addon_version               = data.aws_eks_addon_version.core[each.value].version
+  resolve_conflicts_on_create = &quot;OVERWRITE&quot;
+  resolve_conflicts_on_update = &quot;OVERWRITE&quot;
+}
+
+resource &quot;aws_eks_node_group&quot; &quot;single&quot; {
+  cluster_name    = aws_eks_cluster.lab.name
+  node_group_name = &quot;single-worker&quot;
+  node_role_arn   = aws_iam_role.node.arn
+  subnet_ids      = [for subnet in aws_subnet.public : subnet.id]
+  version         = aws_eks_cluster.lab.version
+  ami_type        = &quot;AL2023_x86_64_STANDARD&quot;
+  capacity_type   = &quot;ON_DEMAND&quot;
+  instance_types  = [var.node_instance_type]
+  disk_size       = 20
+  scaling_config {
+    desired_size = 1
+    min_size     = 1
+    max_size     = 1
+  }
+  update_config { max_unavailable = 1 }
+  tags       = { Name = &quot;${var.cluster_name}-worker&quot; }
+  depends_on = [aws_iam_role_policy_attachment.node, aws_eks_addon.network]
+}
+
+resource &quot;aws_eks_addon&quot; &quot;dns&quot; {
+  cluster_name                = aws_eks_cluster.lab.name
+  addon_name                  = &quot;coredns&quot;
+  addon_version               = data.aws_eks_addon_version.core[&quot;coredns&quot;].version
+  resolve_conflicts_on_create = &quot;OVERWRITE&quot;
+  resolve_conflicts_on_update = &quot;OVERWRITE&quot;
+  depends_on                  = [aws_eks_node_group.single]
+}
+</code></pre></details><details><summary>network.tf</summary><pre><code># EKS requires subnets in at least two different availability zones.
+# AZ letter names differ between accounts. Exclude the unsupported physical AZ ID.
+data &quot;aws_availability_zones&quot; &quot;eks&quot; {
+  state            = &quot;available&quot;
+  exclude_zone_ids = [&quot;use1-az3&quot;]
+  filter {
+    name   = &quot;zone-type&quot;
+    values = [&quot;availability-zone&quot;]
+  }
+}
+
+locals {
+  public_subnets = {
+    a = { az = data.aws_availability_zones.eks.names[0], cidr = &quot;10.60.1.0/24&quot; }
+    b = { az = data.aws_availability_zones.eks.names[1], cidr = &quot;10.60.2.0/24&quot; }
+  }
+}
+
+resource &quot;aws_vpc&quot; &quot;lab&quot; {
+  cidr_block           = &quot;10.60.0.0/16&quot;
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+  tags                 = { Name = &quot;${var.cluster_name}-vpc&quot; }
+}
+
+resource &quot;aws_internet_gateway&quot; &quot;lab&quot; {
+  vpc_id = aws_vpc.lab.id
+  tags   = { Name = &quot;${var.cluster_name}-igw&quot; }
+}
+
+resource &quot;aws_subnet&quot; &quot;public&quot; {
+  for_each                = local.public_subnets
+  vpc_id                  = aws_vpc.lab.id
+  availability_zone       = each.value.az
+  cidr_block              = each.value.cidr
+  map_public_ip_on_launch = true
+  tags = {
+    Name                     = &quot;${var.cluster_name}-public-${each.key}&quot;
+    &quot;kubernetes.io/role/elb&quot; = &quot;1&quot;
+  }
+}
+
+resource &quot;aws_route_table&quot; &quot;public&quot; {
+  vpc_id = aws_vpc.lab.id
+  route {
+    cidr_block = &quot;0.0.0.0/0&quot;
+    gateway_id = aws_internet_gateway.lab.id
+  }
+  tags = { Name = &quot;${var.cluster_name}-public-routes&quot; }
+}
+
+resource &quot;aws_route_table_association&quot; &quot;public&quot; {
+  for_each       = aws_subnet.public
+  subnet_id      = each.value.id
+  route_table_id = aws_route_table.public.id
+}
+</code></pre></details><details><summary>outputs.tf</summary><pre><code>output &quot;cluster_name&quot; { value = aws_eks_cluster.lab.name }
+output &quot;region&quot; { value = &quot;us-east-1&quot; }
+output &quot;cluster_endpoint&quot; { value = aws_eks_cluster.lab.endpoint }
+output &quot;vpc_id&quot; { value = aws_vpc.lab.id }
+output &quot;subnet_ids&quot; { value = [for subnet in aws_subnet.public : subnet.id] }
+output &quot;availability_zones&quot; { value = [for subnet in aws_subnet.public : subnet.availability_zone] }
+output &quot;node_group_name&quot; { value = aws_eks_node_group.single.node_group_name }
+output &quot;authorized_admin&quot; { value = aws_eks_access_entry.local_admin.principal_arn }
+output &quot;connect_command&quot; {
+  description = &quot;Run on your laptop after selecting the AWS profile matching authorized_admin.&quot;
+  value       = &quot;aws eks update-kubeconfig --region us-east-1 --name ${aws_eks_cluster.lab.name} --alias ${aws_eks_cluster.lab.name}&quot;
+}
+</code></pre></details><details><summary>terraform.tfvars.example</summary><pre><code>cluster_name = &quot;classroom-eks&quot;
+# Example only. Replace with your actual network&#x27;s PUBLIC IPv4/32.
+local_public_ip_cidr = &quot;203.0.113.10/32&quot;
+# Existing identity used by your local AWS profile. No password/access key here.
+admin_principal_arn = &quot;arn:aws:iam::123456789012:role/YOUR_EXISTING_TRAINING_ROLE&quot;
+kubernetes_version = &quot;1.37&quot;
+node_instance_type = &quot;t3.small&quot;
+</code></pre></details><details><summary>variables.tf</summary><pre><code>variable &quot;cluster_name&quot; {
+  description = &quot;Name of this disposable training cluster.&quot;
+  type        = string
+  default     = &quot;classroom-eks&quot;
+  validation {
+    condition     = can(regex(&quot;^[A-Za-z][A-Za-z0-9-]{0,39}$&quot;, var.cluster_name))
+    error_message = &quot;Use 1-40 characters, starting with a letter; letters, numbers and hyphens only.&quot;
+  }
+}
+
+variable &quot;kubernetes_version&quot; {
+  description = &quot;EKS standard-support version. Check regional availability before applying.&quot;
+  type        = string
+  default     = &quot;1.37&quot;
+}
+
+variable &quot;local_public_ip_cidr&quot; {
+  description = &quot;YOUR laptop/network public IPv4 followed by /32; permits API access only from this IP.&quot;
+  type        = string
+  validation {
+    condition = (
+      can(cidrnetmask(var.local_public_ip_cidr)) &amp;&amp;
+      can(regex(&quot;/32$&quot;, var.local_public_ip_cidr)) &amp;&amp;
+      !contains([&quot;0.0.0.0/32&quot;, &quot;203.0.113.10/32&quot;], var.local_public_ip_cidr)
+    )
+    error_message = &quot;Enter your real public IPv4/32, not 0.0.0.0/0 or the documentation example.&quot;
+  }
+}
+
+variable &quot;admin_principal_arn&quot; {
+  description = &quot;Existing IAM user or role ARN used by your LOCAL AWS profile. Never an STS assumed-role session ARN.&quot;
+  type        = string
+  validation {
+    condition     = can(regex(&quot;^arn:aws:iam::[0-9]{12}:(user|role)/.+$&quot;, var.admin_principal_arn))
+    error_message = &quot;Use arn:aws:iam::&lt;account&gt;:user/&lt;name&gt; or role/&lt;path/name&gt;, not arn:aws:sts::...:assumed-role/... .&quot;
+  }
+}
+
+variable &quot;node_instance_type&quot; {
+  description = &quot;One small x86 worker. t3.small gives 2 GiB for system pods plus a small demo; not a free-tier promise.&quot;
+  type        = string
+  default     = &quot;t3.small&quot;
+}
+</code></pre></details><details><summary>versions.tf</summary><pre><code>terraform {
+  required_version = &quot;&gt;= 1.6, &lt; 2.0&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+
+provider &quot;aws&quot; {
+  region = &quot;us-east-1&quot;
+  default_tags {
+    tags = {
+      Project   = &quot;eks-single-node-training&quot;
+      ManagedBy = &quot;Terraform&quot;
+    }
+  }
+}
+</code></pre></details></article><footer>Prepared 21 November 2026 ? Read <a href="README.md">README.md</a> or <a href="VALIDATION.md">the validation report</a>. This guide does not mean any AWS resources have been created.</footer></main></body></html>
