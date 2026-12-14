@@ -1,0 +1,110 @@
+name: AWS EKS Terraform CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'projects/eks-single-node/**'
+      - '.github/workflows/terraform-ci.yml'
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'projects/eks-single-node/**'
+      - '.github/workflows/terraform-ci.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+
+  terraform-ci:
+    name: Terraform Validation and Security Scan
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: projects/eks-single-node
+
+    steps:
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.12.2"
+
+      - name: Terraform Format Check
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init
+        run: terraform init -backend=false
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Trivy IaC Security Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: config
+          scan-ref: projects/eks-single-node
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+
+  terraform-plan:
+    name: Terraform AWS Plan
+    runs-on: ubuntu-latest
+
+    needs: terraform-ci
+
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    defaults:
+      run:
+        working-directory: projects/eks-single-node
+
+    env:
+      TF_VAR_admin_principal_arn: ${{ vars.ADMIN_PRINCIPAL_ARN }}
+      TF_VAR_local_public_ip_cidr: ${{ vars.LOCAL_PUBLIC_IP_CIDR }}
+      TF_VAR_kubernetes_version: ${{ vars.KUBERNETES_VERSION }}
+
+    steps:
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.12.2"
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify AWS Authentication
+        run: aws sts get-caller-identity
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Plan
+        run: terraform plan -no-color -input=false
