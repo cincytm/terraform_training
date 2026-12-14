@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Terraform Classroom
 
 Open **index.html** in your browser. It works offline, with diagrams, complete code, setup instructions, copy buttons and printable lessons.
@@ -16,3 +17,7 @@ This is the clean local Git repository. Original class files remain unchanged ou
 Cloud resources incur charges. Run the destroy workflow in each demo before deleting folders. Private PEM keys and Terraform state are sensitive; the generated-key lesson stores the key in state even though its output is marked sensitive.
 
 No AWS changes, account creation, remote Git repository creation or publication are performed by creating these files.
+=======
+# terraform_training
+terraform_training
+>>>>>>> origin/main
