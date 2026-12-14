@@ -55,7 +55,7 @@ jobs:
         run: terraform validate
 
       - name: Trivy IaC Security Scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: config
           scan-ref: projects/eks-single-node
