@@ -14,7 +14,7 @@ variable "ssh_cidr" {
 variable "key_pair_name" {
   description = "Name of an existing EC2 key pair in us-east-1. Keep its matching private PEM locally."
   type        = string
-  default     = "kubernetes"
+  default     = "terraform_key_pair"
 }
 
 variable "private_key_path" {
