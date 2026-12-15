@@ -39,5 +39,5 @@ variable "admin_principal_arn" {
 variable "node_instance_type" {
   description = "One small x86 worker. t3.small gives 2 GiB for system pods plus a small demo; not a free-tier promise."
   type        = string
-  default     = "t3.small"
+  default     = "t3.medium"
 }
