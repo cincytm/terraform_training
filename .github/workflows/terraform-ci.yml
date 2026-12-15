@@ -1,4 +1,5 @@
-name: AWS EKS Terraform CI Pipeline
+
+name: AWS EKS Terraform CI-CD Pipeline
 
 on:
   push:
@@ -16,9 +17,23 @@ on:
       - '.github/workflows/terraform-ci.yml'
 
   workflow_dispatch:
+    inputs:
+      action:
+        description: 'Select Terraform operation'
+        required: true
+        default: 'plan'
+        type: choice
+        options:
+          - plan
+          - apply
+          - destroy
 
 permissions:
   contents: read
+
+concurrency:
+  group: eks-single-node-terraform
+  cancel-in-progress: false
 
 env:
   AWS_REGION: us-east-1
@@ -26,6 +41,10 @@ env:
   TF_INPUT: "false"
 
 jobs:
+
+  # ========================================
+  # STAGE 1: CONTINUOUS INTEGRATION
+  # ========================================
 
   terraform-ci:
     name: Terraform Validation and Security Scan
@@ -55,6 +74,7 @@ jobs:
         run: terraform validate
 
       - name: Trivy IaC Security Scan
+        if: github.event_name != 'workflow_dispatch' || inputs.action != 'destroy'
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
@@ -63,13 +83,19 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
 
-  terraform-plan:
-    name: Terraform AWS Plan
+  # ========================================
+  # STAGE 2: CONTINUOUS DELIVERY
+  # ========================================
+
+  terraform-cd:
+    name: Terraform AWS Infrastructure
     runs-on: ubuntu-latest
 
     needs: terraform-ci
 
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: |
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request'
 
     permissions:
       contents: read
@@ -83,6 +109,7 @@ jobs:
       TF_VAR_admin_principal_arn: ${{ vars.ADMIN_PRINCIPAL_ARN }}
       TF_VAR_local_public_ip_cidr: ${{ vars.LOCAL_PUBLIC_IP_CIDR }}
       TF_VAR_kubernetes_version: ${{ vars.KUBERNETES_VERSION }}
+      TF_VAR_node_instance_type: ${{ vars.NODE_INSTANCE_TYPE }}
 
     steps:
 
@@ -99,12 +126,44 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          role-session-name: GitHubTerraformEKS
+          role-duration-seconds: 3600
 
       - name: Verify AWS Authentication
         run: aws sts get-caller-identity
 
       - name: Terraform Init
-        run: terraform init
+        run: terraform init -input=false
 
       - name: Terraform Plan
-        run: terraform plan -no-color -input=false
+        if: |
+          github.event_name == 'push' ||
+          inputs.action == 'plan' ||
+          inputs.action == 'apply'
+        run: terraform plan -no-color -input=false -out=tfplan
+
+      - name: Terraform Apply
+        if: |
+          github.event_name == 'workflow_dispatch' &&
+          inputs.action == 'apply'
+        run: terraform apply -no-color -input=false tfplan
+
+      - name: Verify EKS Cluster
+        if: |
+          github.event_name == 'workflow_dispatch' &&
+          inputs.action == 'apply'
+        run: |
+          aws eks list-clusters --region "$AWS_REGION"
+          terraform output
+
+      - name: Terraform Destroy Plan
+        if: |
+          github.event_name == 'workflow_dispatch' &&
+          inputs.action == 'destroy'
+        run: terraform plan -destroy -no-color -input=false -out=destroy.tfplan
+
+      - name: Terraform Destroy
+        if: |
+          github.event_name == 'workflow_dispatch' &&
+          inputs.action == 'destroy'
+        run: terraform apply -no-color -input=false destroy.tfplan
