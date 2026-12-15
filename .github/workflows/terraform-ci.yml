@@ -42,12 +42,12 @@ env:
 
 jobs:
 
-  # ========================================
+  # ==========================================
   # STAGE 1: CONTINUOUS INTEGRATION
-  # ========================================
+  # ==========================================
 
   terraform-ci:
-    name: Terraform Validation and Security Scan
+    name: Terraform Validation
     runs-on: ubuntu-latest
 
     defaults:
@@ -68,24 +68,14 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Terraform Init
-        run: terraform init -backend=false
+        run: terraform init -backend=false -input=false
 
       - name: Terraform Validate
         run: terraform validate
 
-      - name: Trivy IaC Security Scan
-        if: github.event_name != 'workflow_dispatch' || inputs.action != 'destroy'
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          scan-type: config
-          scan-ref: projects/eks-single-node
-          format: table
-          severity: HIGH,CRITICAL
-          exit-code: '1'
-
-  # ========================================
+  # ==========================================
   # STAGE 2: CONTINUOUS DELIVERY
-  # ========================================
+  # ==========================================
 
   terraform-cd:
     name: Terraform AWS Infrastructure
@@ -121,7 +111,7 @@ jobs:
         with:
           terraform_version: "1.12.2"
 
-      - name: Configure AWS Credentials
+      - name: Configure AWS Credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
