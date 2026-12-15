@@ -37,6 +37,8 @@ concurrency:
 
 env:
   AWS_REGION: us-east-1
+  AWS_ACCOUNT_ID: "869483685456"
+  TERRAFORM_VERSION: "1.12.2"
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
 
@@ -62,7 +64,10 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.12.2"
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      - name: Verify Terraform Version
+        run: terraform version
 
       - name: Terraform Format Check
         run: terraform fmt -check -recursive
@@ -109,51 +114,156 @@ jobs:
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
-          terraform_version: "1.12.2"
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      # ======================================
+      # VERIFY TERRAFORM VARIABLES
+      # ======================================
+
+      - name: Validate Required Variables
+        shell: bash
+        run: |
+          for var in \
+            TF_VAR_admin_principal_arn \
+            TF_VAR_local_public_ip_cidr \
+            TF_VAR_kubernetes_version \
+            TF_VAR_node_instance_type
+          do
+            if [ -z "${!var}" ]; then
+              echo "::error::Required variable $var is missing"
+              exit 1
+            fi
+          done
+
+          echo "All required variables are configured."
+
+      # ======================================
+      # AWS OIDC AUTHENTICATION
+      # ======================================
 
       - name: Configure AWS Credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+          allowed-account-ids: ${{ env.AWS_ACCOUNT_ID }}
           role-session-name: GitHubTerraformEKS
           role-duration-seconds: 3600
+          retry-max-attempts: 3
 
       - name: Verify AWS Authentication
-        run: aws sts get-caller-identity
+        run: |
+          echo "Verifying AWS authentication..."
+          aws sts get-caller-identity
+
+      # ======================================
+      # TERRAFORM INITIALIZATION
+      # ======================================
 
       - name: Terraform Init
         run: terraform init -input=false
+
+      # ======================================
+      # TERRAFORM PLAN
+      # ======================================
 
       - name: Terraform Plan
         if: |
           github.event_name == 'push' ||
           inputs.action == 'plan' ||
           inputs.action == 'apply'
-        run: terraform plan -no-color -input=false -out=tfplan
+        run: |
+          terraform plan \
+            -no-color \
+            -input=false \
+            -lock-timeout=5m \
+            -out=tfplan
+
+      # ======================================
+      # TERRAFORM APPLY
+      # ======================================
 
       - name: Terraform Apply
         if: |
           github.event_name == 'workflow_dispatch' &&
           inputs.action == 'apply'
-        run: terraform apply -no-color -input=false tfplan
+        run: |
+          terraform apply \
+            -no-color \
+            -input=false \
+            -lock-timeout=5m \
+            tfplan
+
+      # ======================================
+      # VERIFY EKS INFRASTRUCTURE
+      # ======================================
 
       - name: Verify EKS Cluster
         if: |
           github.event_name == 'workflow_dispatch' &&
           inputs.action == 'apply'
         run: |
-          aws eks list-clusters --region "$AWS_REGION"
+          echo "Listing EKS clusters..."
+
+          aws eks list-clusters \
+            --region "$AWS_REGION"
+
+          echo "Checking EKS cluster status..."
+
+          aws eks describe-cluster \
+            --name classroom-eks \
+            --region "$AWS_REGION" \
+            --query 'cluster.{Name:name,Status:status,Version:version}' \
+            --output table
+
+          echo "Checking EKS worker node group..."
+
+          aws eks describe-nodegroup \
+            --cluster-name classroom-eks \
+            --nodegroup-name single-worker \
+            --region "$AWS_REGION" \
+            --query 'nodegroup.{Name:nodegroupName,Status:status,Scaling:scalingConfig}' \
+            --output json
+
+          echo "Terraform outputs..."
+
           terraform output
+
+      # ======================================
+      # TERRAFORM DESTROY PLAN
+      # ======================================
 
       - name: Terraform Destroy Plan
         if: |
           github.event_name == 'workflow_dispatch' &&
           inputs.action == 'destroy'
-        run: terraform plan -destroy -no-color -input=false -out=destroy.tfplan
+        run: |
+          terraform plan \
+            -destroy \
+            -no-color \
+            -input=false \
+            -lock-timeout=5m \
+            -out=destroy.tfplan
+
+      # ======================================
+      # TERRAFORM DESTROY
+      # ======================================
 
       - name: Terraform Destroy
         if: |
           github.event_name == 'workflow_dispatch' &&
           inputs.action == 'destroy'
-        run: terraform apply -no-color -input=false destroy.tfplan
+        run: |
+          terraform apply \
+            -no-color \
+            -input=false \
+            -lock-timeout=5m \
+            destroy.tfplan
+
+      - name: Destroy Completion
+        if: |
+          github.event_name == 'workflow_dispatch' &&
+          inputs.action == 'destroy'
+        run: |
+          echo "Terraform destroy completed successfully."
